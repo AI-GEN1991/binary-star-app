@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { COURSES, isReel, versions } from '../src/data/content';
+import { COURSES, isReel, reelOf, versions } from '../src/data/content';
 import { reelGroups } from '../src/lib/learn';
 import { freshLearn } from '../src/lib/store';
 import { nextIn, partOf, watchPath } from '../src/lectures/Watch';
 import { plan } from '../src/lectures/Reels';
 import { readView, viewPath } from '../src/lectures/Catalogue';
 import { lessonOf, POSTS } from '../src/pages/Posts';
-import { nextShorts } from '../src/ui/Tiles';
 
 describe('the full-screen player', () => {
   it('leads through every session of a course once, then ends', () => {
@@ -25,8 +24,17 @@ describe('the full-screen player', () => {
     expect(plan('mix')?.ids).toHaveLength(20);
     expect(plan('one-' + groups[0].subs[0].ids[0])?.ids).toHaveLength(1);
     expect(plan('nothing')).toBeNull();
-    expect(nextShorts(groups)).toHaveLength(groups.length);
   });
   it('opens a lesson for every post', () => POSTS.forEach(([, id]) => expect(lessonOf(id)).toMatch(/^\/course\//)));
   it('keeps a search in the address', () => { const v = readView(new URLSearchParams('q=pca&subject=maths')); expect(viewPath(v)).toBe('/lectures?q=pca&subject=maths'); expect(viewPath(readView(new URLSearchParams()))).toBe('/lectures'); });
+});
+describe('one course at a time', () => {
+  it('shows only the Shorts of the chosen course', () => {
+    for (const c of COURSES) {
+      const g = reelGroups(freshLearn(), [c]), ids = new Set(c.parts.flatMap((p) => p.ids).flatMap((v) => reelOf(v) || []));
+      expect(g.length).toBeLessThan(2); expect(new Set(g.flatMap((x) => x.subs.flatMap((s) => s.ids)))).toEqual(ids);
+      g.forEach((x) => x.subs.forEach((s) => expect(c.parts.some((p) => p.id === s.id)).toBe(true)));
+    }
+  });
+  it('starts without a course', () => { expect(freshLearn().goal).toBe(''); });
 });

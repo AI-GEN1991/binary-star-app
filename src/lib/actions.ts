@@ -17,7 +17,7 @@ export function enter(uid: string) {
     if (u.role === 'student') {                         // keep the steps taken before choosing a profile
       const g = d.guest, l = u.learn;
       l.trail = { ...g.trail, ...l.trail }; for (const [v, p] of Object.entries(g.plays)) if (p > (l.plays[v] || 0)) l.plays[v] = p; l.seen = [...new Set([...l.seen, ...g.seen])]; l.mem = { ...g.mem, ...l.mem }; l.pace = { ...g.pace, ...l.pace }; l.best = { ...g.best, ...l.best };
-      l.day ??= g.day; l.last ||= g.last; l.met ||= g.met;
+      l.day ??= g.day; l.last ||= g.last; l.goal ||= g.goal; l.met ||= g.met;
       d.guest = freshLearn();
     }
   });
@@ -71,6 +71,8 @@ export const watched = (vid: string) => { const s = sessionOf(vid), now = learnO
 export const ended = (vid: string) => { if (learnOf(getDB()).plays[vid] !== 2) learn((l) => { l.plays[vid] = 2; }); count('v_' + vid, true); };
 export const met = () => { if (!learnOf(getDB()).met) learn((l) => { l.met = true; }); };
 export const opened = (course: string) => learn((l) => { l.last = course; l.met = true; });
+/** The one course that Home, Shorts and Lectures show. Everything else stays open under "All". */
+export const focus = (course: string) => learn((l) => { l.goal = course; });
 export const told = () => learn((l) => { l.told = true; });
 export const recall = (a: Answer) => { learn((l) => remember(l, a)); count('q_' + a.id, !a.ok); };
 export function finishQuiz(o: { key: string; score: number; total: number; course?: string; lecture?: string; count: boolean; first: boolean }) {

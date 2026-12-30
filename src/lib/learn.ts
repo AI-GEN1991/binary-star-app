@@ -61,10 +61,10 @@ export function shorter(vid: string) {
   return best;
 }
 export type ReelGroup = { title: string; hue: string; subs: { id: string; title: string; ids: string[]; been: string[] }[] };
-/** Every Short on the channel, grouped by subject and part. */
-export function reelGroups(l: Learn): ReelGroup[] {
+/** Every Short on the channel, or only those of some courses, grouped by subject and part. */
+export function reelGroups(l: Learn, courses = COURSES): ReelGroup[] {
   const out: ReelGroup[] = [], used = new Set<string>();
-  for (const c of COURSES) {
+  for (const c of courses) {
     let g = out.find((x) => x.hue === c.cat);
     if (!g) out.push((g = { title: c.subject, hue: c.cat, subs: [] }));
     for (const p of c.parts) {

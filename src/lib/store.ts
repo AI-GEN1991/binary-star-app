@@ -11,6 +11,7 @@ export type Learn = {
   pace: Record<string, number[]>;              // course -> last three lecture-quiz scores
   day: [number, number] | null;                // [day, lectures finished that day]
   last: string;                                // course opened last
+  goal: string;                                // the one course this person chose to focus on; empty until chosen
   met: boolean;                                // has opened a course or Reels before
   share?: boolean;                             // anonymous counts: yes or no; empty until asked
   sent?: Record<string, 1 | 2>;                // what was already counted, so nothing counts twice
@@ -32,7 +33,7 @@ export type DB = {
 };
 
 const KEY = 'bs-app';
-export const freshLearn = (): Learn => ({ trail: {}, seen: [], plays: {}, best: {}, mem: {}, pace: {}, day: null, last: '', met: false, told: false });
+export const freshLearn = (): Learn => ({ trail: {}, seen: [], plays: {}, best: {}, mem: {}, pace: {}, day: null, last: '', goal: '', met: false, told: false });
 export const emptyDB = (): DB => ({ v: 1, me: null, users: {}, guest: freshLearn(), comments: [], messages: [], results: [], nicks: {}, blocked: [], read: {} });
 
 function load(): DB {

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
+import { go } from '../lib/router';
 import { CATS } from '../data/content';
-import { reelGroups, ReelGroup } from '../lib/learn';
+import { ReelGroup } from '../lib/learn';
 import { smooth } from '../lib/util';
 import { Sign } from '../lectures/signs';
 import { artFor } from './art';
@@ -14,8 +15,10 @@ export function ShortTile({ sub, hue }: { sub: ReelGroup['subs'][number]; hue: s
   const part = sub.been.length / sub.ids.length;
   return <a className="tall-t" data-hue={hue} href={'#/reels/' + sub.id} style={pct(100 * part)}><Cover art={artFor(sub.title)} hue={hue} /><i className="go-i" aria-hidden="true">{part === 1 ? Icon.check : Icon.play}</i><b>{sub.title}</b>{part === 1 ? <Seen mark /> : part > 0 && <i className="bar" role="img" aria-label="Started" />}</a>;
 }
-/** The next group of Shorts from each subject. */
-export const nextShorts = (groups: ReturnType<typeof reelGroups>) => groups.flatMap((g) => { const sub = g.subs.find((x) => x.been.length < x.ids.length); return sub ? [{ sub, hue: g.hue }] : []; });
+/** My course or everything. The chosen course is what opens; the rest is one tap away, never locked. */
+export function Scope({ page, all }: { page: '/reels' | '/lectures'; all: boolean }) {
+  return <nav className="seg scope" aria-label="Show">{([['My course', page, !all], ['All', page + '?all=1', all]] as const).map(([name, to, on]) => <a key={to} href={'#' + to} aria-current={on ? 'true' : undefined} onClick={(e) => { e.preventDefault(); go(to, true); }}>{name}</a>)}</nav>;
+}
 
 /** The map of subjects: a row of signs, each ring filling up with what is done. */
 export function Subjects({ only, on, done, onPick, label }: { only?: string[]; on: string[]; done: (id: string) => number; onPick: (id: string) => void; label: string }) {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isLecture, isReel, lecture, question, questionsOf, sessionOf } from '../data/content';
+import { courseById, isLecture, isReel, lecture, question, questionsOf, sessionOf } from '../data/content';
 import { met, recall, saveResult, visit } from '../lib/actions';
 import { practice } from '../lib/access';
 import { reelGroups } from '../lib/learn';
@@ -17,7 +17,7 @@ import { Worksheet } from './Worksheet';
 
 type Plan = { title: string; ids: string[] };
 export function plan(want: string): Plan | null {
-  const subs = reelGroups(learnOf(getDB())).flatMap((g) => g.subs), sub = subs.find((x) => x.id === want);
+  const l = learnOf(getDB()), mine = courseById(l.goal), subs = reelGroups(l).flatMap((g) => g.subs), sub = [...(mine ? reelGroups(l, [mine]).flatMap((g) => g.subs) : []), ...subs].find((x) => x.id === want);
   const make = (title: string, ids: string[], been: string[]): Plan => ({ title, ids: [...ids.filter((v) => !been.includes(v)), ...ids.filter((v) => been.includes(v))] });
   if (sub) return make(sub.title, sub.ids, sub.been);
   const v = want.replace(/^one-/, '');

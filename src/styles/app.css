@@ -934,3 +934,17 @@ body:has(.watch[open]) { overflow: hidden; }
 @media (max-width: 420px) { .w-top:has(.seg) { gap: 2px; padding-right: 4px; padding-left: 4px; } .w-top .seg button { padding: 0 10px; font-size: .88rem; } .w-top:has(.seg) .yt-links { min-width: 0; } }
 @media (max-width: 350px) { .w-top:has(.seg button:nth-child(3)) .yt-links { display: none; } }
 .hero:active, .tall-t:active, .mix:active { transform: scale(.985); }
+
+/* one course at a time: choosing it, and the switch between "My course" and "All" */
+.choose p { margin-top: 8px; text-wrap: balance; color: var(--muted); }
+.choose .home-t .ico-b { flex: none; align-self: flex-start; }
+.choose .cts { margin-top: 14px; }
+button.tall-t { width: 100%; border: 0; font: inherit; text-align: left; }
+.tall-t[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 3px; }
+.scope { width: 220px; margin: 16px 0 6px; }
+.scope a { min-height: 44px; }
+.chead .scope { position: absolute; left: 20px; top: 14px; z-index: 2; margin: 0; background: rgba(0, 0, 0, .72); }
+.chead .scope a:not([aria-current]) { color: #fff; }
+.home .nx .go-i { flex: none; width: 44px; height: 44px; background: var(--hb); color: var(--h); }
+.links small { min-width: 0; padding-left: 12px; overflow: hidden; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 900px) { .scope { margin: 22px auto 6px; } .choose .cts { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }

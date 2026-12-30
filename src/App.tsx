@@ -1,12 +1,14 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { courseById, sessionOf } from './data/content';
+import { COURSES, courseById, sessionOf } from './data/content';
 import { touch } from './lib/actions';
+import { progress } from './lib/learn';
 import { back as closeTo, forgetKept, go, keep, parse, usePath } from './lib/router';
-import { useDB, meOf } from './lib/store';
+import { useDB, learnOf, meOf } from './lib/store';
 import { Catalogue } from './lectures/Catalogue';
 import { CourseView } from './lectures/CourseView';
 import { Reels } from './lectures/Reels';
 import { Watch } from './lectures/Watch';
+import { Choose } from './pages/Choose';
 import { Contact } from './pages/Contact';
 import { Home } from './pages/Home';
 import { Posts } from './pages/Posts';
@@ -21,9 +23,9 @@ import { JoinSheet, PlanSheet } from './ui/Offers';
 import { Place, Shell } from './ui/Shell';
 
 const Admin = lazy(() => import('./admin/Admin'));
-const TITLES: Record<string, string> = { '': 'Home', reels: 'Shorts', lectures: 'Lectures', course: 'Lectures', you: 'You', contact: 'Contact us', privacy: 'Privacy', posts: 'From our posts', admin: 'Admin' };
+const TITLES: Record<string, string> = { '': 'Home', choose: 'Choose your course', reels: 'Shorts', lectures: 'Lectures', course: 'Lectures', you: 'You', contact: 'Contact us', privacy: 'Privacy', posts: 'From our posts', admin: 'Admin' };
 
-/* Addresses: / · /you · /reels (all Shorts) · /lectures?… · /course/<id> · /contact · /privacy · /posts (the videos behind the posters) · /admin/<view> (the dashboard; one Google account only)
+/* Addresses: / (the chosen course) · /choose · /you · /reels and /lectures (the chosen course; ?all=1 or a search shows everything) · /course/<id> · /contact · /privacy · /posts (the videos behind the posters) · /admin/<view> (the dashboard; one Google account only)
    /course/<id>/<video> and /reels/<series> play on the full screen, on top of the page you were on, so Back and Close return to it. */
 export default function App() {
   const path = usePath(), db = useDB(), me = meOf(db), { parts } = parse(path);
@@ -42,12 +44,13 @@ export default function App() {
   useEffect(() => { forgetKept(); spots.current = {}; if (me) touch(); }, [me?.uid]);   // eslint-disable-line
 
   // every page keeps its own scroll position; a course always starts at the top
-  const screen = page === 'course' || page === 'admin' ? '' : '/' + page, shown = useRef(screen), key = page === 'course' ? base.parts[1] : screen;
+  const mine = page === 'lectures' && !base.query.toString() ? courseById(learnOf(db).goal) : undefined;
+  const screen = page === 'course' || page === 'admin' ? '' : '/' + page + (base.query.get('all') ? '?all' : ''), shown = useRef(screen), key = page === 'course' ? base.parts[1] : screen;
   useEffect(() => { const f = () => { if (!document.body.classList.contains('viewing')) spots.current[shown.current] = scrollY; }; addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
   useLayoutEffect(() => { shown.current = screen; window.scrollTo({ top: (screen && spots.current[screen]) || 0, behavior: 'instant' }); }, [screen, key]);
-  useEffect(() => { if (page === 'lectures') keep('lec-list', under.current); });
+  useEffect(() => { if (page === 'lectures' && !mine) keep('lec-list', under.current); });
 
-  const browse = page === 'lectures' || page === 'course' && !courseById(base.parts[1]), course = page === 'course' ? courseById(base.parts[1]) : undefined;
+  const browse = page === 'lectures' && !mine || page === 'course' && !courseById(base.parts[1]), course = page === 'course' ? courseById(base.parts[1]) : mine;
   const dash = page === 'admin';
   useLayoutEffect(() => {
     document.body.className = [!dash && 'has-tabs', browse && 'browse', course && 'in-course'].filter(Boolean).join(' ');
@@ -62,12 +65,13 @@ export default function App() {
   let body;
   if (course) body = <CourseView key={course.id} course={course} />;
   else if (browse) body = <Catalogue query={base.query} />;
-  else if (page === 'reels') body = <Shorts />;
+  else if (page === 'reels') body = <Shorts all={!!base.query.get('all')} />;
   else if (page === 'privacy') body = <Privacy />;
   else if (page === 'posts') body = <Posts />;
   else if (!me) body = null;
   else if (page === 'you') body = <You key={me.uid} me={me} />;
   else if (page === 'contact') body = <Contact me={me} />;
+  else if (page === 'choose' && COURSES.some((c) => progress(c, me.learn).next)) body = <Choose me={me} />;
   else body = <Home me={me} />;
 
   return (

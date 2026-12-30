@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CATS, COURSES, Course, lecture } from '../data/content';
+import { CATS, COURSES, Course, courseById, lecture } from '../data/content';
 import { Map_, progressMap, resume } from '../lib/learn';
 import { go, keep } from '../lib/router';
 import { learnOf, useDB } from '../lib/store';
@@ -10,7 +10,7 @@ import { Ember } from '../ui/Ember';
 import { Icon } from '../ui/icons';
 import { Modal } from '../ui/Modal';
 import { Seen } from '../ui/Seen';
-import { Subjects } from '../ui/Tiles';
+import { Scope, Subjects } from '../ui/Tiles';
 
 /* The address keeps the search and filters, so Back, reload and sharing work: /lectures?q=pca&subject=maths */
 type View = { q: string; subject: string[]; length: string[]; mine: boolean; reels: boolean; sort: string };
@@ -53,12 +53,14 @@ export function CourseTile({ c, ws = [], map }: { c: Course; ws?: string[]; map:
   return <a className="tall-t" data-hue={c.cat} href={'#/course/' + c.id + (p.next ? '/' + p.next.vid : '')} style={{ '--pct': (100 * p.done) / p.all + '%' } as React.CSSProperties}><Cover art={artOf(c.id)} hue={c.cat} /><i className="go-i" aria-hidden="true">{all ? Icon.check : Icon.play}</i><b><Lit text={c.title} ws={ws} /></b>{all ? <Seen mark /> : p.done > 0 && <i className="bar" role="img" aria-label="Started" />}</a>;
 }
 
+/** Every course. With a chosen course the address says ?all=1, because plain /lectures shows that course. */
+const ALL = '/lectures?all=1';
 /** Every course, laid out like Shorts: the subjects, one big button, then a row for each subject. A search or a filter shows its results instead. */
 export function Catalogue({ query }: { query: URLSearchParams }) {
   const db = useDB(), l = learnOf(db), map = progressMap(l), v = readView(query), ws = words(v.q);
   const [text, setText] = useState(v.q), [sheet, setSheet] = useState(false), results = useRef<HTMLElement>(null), [on, setOn] = useState<string>(CATS.find((c) => COURSES.some((x) => x.cat === c.id))!.id);
   useEffect(() => { if (text.trim() !== v.q.trim()) setText(v.q); /* the address changed: Back, or a cleared chip */ }, [v.q]);   // eslint-disable-line
-  const set = (ch: Partial<View>) => { const to = viewPath({ ...v, ...ch }); keep('lec-list', to); go(to, true); };
+  const set = (ch: Partial<View>) => { const p = viewPath({ ...v, ...ch }), to = p === '/lectures' ? ALL : p; keep('lec-list', to); go(to, true); };
   const chips: [string, () => void][] = [
     ...v.subject.map((x) => [CATS.find((c) => c.id === x)!.title, () => set({ subject: v.subject.filter((y) => y !== x) })] as [string, () => void]),
     ...v.length.map((x) => [x === 'short' ? 'Up to 3 minutes' : 'Longer', () => set({ length: v.length.filter((y) => y !== x) })] as [string, () => void]),
@@ -80,11 +82,11 @@ export function Catalogue({ query }: { query: URLSearchParams }) {
   );
   const done = (id: string) => { const cs = COURSES.filter((c) => c.cat === id); return (100 * cs.reduce((a, c) => a + map[c.id].done, 0)) / cs.reduce((a, c) => a + map[c.id].all, 0); };
 
-  const rows = !ws.length && !chips.length && !v.sort, go1 = resume(l, map) || COURSES.find((c) => map[c.id].next);
+  const rows = !ws.length && !chips.length && !v.sort, mine = courseById(l.goal), go1 = (mine && map[mine.id].next ? mine : null) || resume(l, map) || COURSES.find((c) => map[c.id].next);
   return (
     <>
       <header className="find"><div className="wrap find-in">
-        <h1 className="view-t">Lectures</h1>
+        <h1 className="view-t">Lectures</h1>{mine && <Scope page="/lectures" all />}
         <div className="find-r">
           <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); (document.activeElement as HTMLElement)?.blur(); results.current?.scrollIntoView({ behavior: smooth() }); }}>{Icon.search}<input type="search" aria-label="Search courses and lectures" placeholder="Search" autoComplete="off" enterKeyHint="search" maxLength={80} value={text} onChange={(e) => { setText(e.target.value); set({ q: e.target.value }); }} /></form>
           <button type="button" className={'more' + (chips.length || v.sort ? ' on' : '')} aria-label="Filter and sort" aria-haspopup="dialog" onClick={() => setSheet(true)}>{Icon.filter}</button>
@@ -101,7 +103,7 @@ export function Catalogue({ query }: { query: URLSearchParams }) {
             {chips.length > 0 && <div className="chips">{chips.map(([t, off]) => <button type="button" className="chip" key={t} aria-label={'Remove filter ' + t} onClick={off}>{t}<i aria-hidden="true" /></button>)}</div>}
             {tiles.length > 0 && <div className="cts">{tiles.map((c) => <CourseTile key={c.id} c={c} ws={ws} map={map} />)}</div>}
             {clips.length > 0 && <div className="clips">{clips.map(({ c, id }) => <a className="nx" key={id} href={`#/course/${c.id}/${id}`}><Cover art={artOf(c.id)} hue={c.cat} /><b><Lit text={lecture(id).title} ws={ws} /></b></a>)}</div>}
-            {!found.length && <div className="none-found"><Ember mood="sad" /><p>Nothing found.</p><button type="button" className="btn" onClick={() => go('/lectures', true)}>Show all</button></div>}
+            {!found.length && <div className="none-found"><Ember mood="sad" /><p>Nothing found.</p><button type="button" className="btn" onClick={() => go(ALL, true)}>Show all</button></div>}
           </section>
         </div>}
       </main>
