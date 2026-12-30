@@ -296,7 +296,7 @@ body:not(.browse) .find .search { display: none; }
 .ch-go { width: 100%; min-height: 56px; font-size: 1.1rem; }
 .ch-n { margin-top: 12px; color: var(--muted); text-align: center; text-wrap: balance; }
 .ch-l { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; margin-top: 4px; }
-.ch-l .txt, .ch-l a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+.ch-l .txt { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
 .ch-done { color: var(--ok); font: 700 1.2rem var(--head); }
 .path { min-width: 0; }
 .track { margin-top: 18px; }
@@ -732,7 +732,6 @@ body:has(.quiz[open]), body:has(.reels[open]), body:has(.sheet[open]), body.view
 .social { display: flex; flex-wrap: wrap; gap: 10px; }
 .social .btn { flex: 1 1 200px; min-height: 52px; gap: 10px; }
 .social svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.home-in > .social { grid-column: 1 / -1; }
 .offer .social { margin-top: 10px; }
 .offer .social .btn { flex: 1 1 200px; min-height: 46px; margin: 0; }
 .txt.inl { display: inline; min-height: 0; padding: 0; font: inherit; text-decoration: underline; text-underline-offset: 3px; }

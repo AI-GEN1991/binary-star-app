@@ -60,11 +60,8 @@ export function CourseView({ course, vid }: { course: Course; vid?: string }) {
           <h1 ref={title} tabIndex={-1}>{course.title}</h1><p className="ch-d">{course.about}</p><div className="ch-bar" aria-hidden="true" />
           {p.next ? <button type="button" className="btn btn-solid ch-go" onClick={() => play(p.next!.part.id, p.next!.vid)}>{p.done ? 'Continue' : 'Start'}</button> : <p className="ch-done">You finished this course. Well done!</p>}
           {p.next && <p className="ch-n">{lecture(p.next.vid).title}</p>}
-          <div className="ch-l">
-            {p.next && pace(l, course.id) === 'fast' && practice(db, p.next.vid) === 'open' && <button type="button" className="txt" onClick={() => setQuiz({ kind: 'lecture', vid: p.next!.vid, part: p.next!.part, course, skip: true })}>Know this already? Try the quiz first</button>}
-            {course.reels.length > 0 && <a href={'#/reels' + (course.reels.length === 1 ? '/' + course.reels[0] : '')}>Watch it as Reels</a>}
-            {/^PL/.test(course.id) && <a href={'https://www.youtube.com/playlist?list=' + course.id} target="_blank" rel="noopener">See it on YouTube</a>}
-          </div></div>
+          {p.next && pace(l, course.id) === 'fast' && practice(db, p.next.vid) === 'open' && <div className="ch-l"><button type="button" className="txt" onClick={() => setQuiz({ kind: 'lecture', vid: p.next!.vid, part: p.next!.part, course, skip: true })}>Know this already? Try the quiz first</button></div>}
+        </div>
       </section>
       <div className="path">
         <div id="lists" className={brief ? 'brief' : ''}><section className="track" data-hue={course.cat}><div className={'series' + (course.parts.length === 1 ? ' solo' : '')}>

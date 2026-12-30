@@ -1,10 +1,10 @@
 import { ReactNode } from 'react';
+import { INSTAGRAM_URL } from '../config';
 import { useMe } from '../lib/store';
 import { smooth } from '../lib/util';
 import { useApp } from './app-context';
 import { Face } from './Face';
 import { Icon } from './icons';
-import { SOCIAL } from './Social';
 
 export type Place = 'home' | 'lectures' | 'you';
 const PLACES: [Place, string, string][] = [['home', 'Home', '/'], ['lectures', 'Lectures', '/lectures'], ['you', 'You', '/you']];
@@ -34,7 +34,7 @@ export function Shell({ at, inert, children }: { at: Place; inert: boolean; chil
       <nav className="tabs" aria-label="Sections"><Links at={at} icons /></nav>
       <footer className="footer"><div className="wrap footer-in">
         <p>&copy; 2026 Ashwini Kumar Mathur. All rights reserved.</p>
-        <p>{SOCIAL.map((x) => <span key={x.key}><a href={x.url} target="_blank" rel="noopener">{x.name}</a> · </span>)}<a href="#/privacy">Privacy</a></p>
+        <p>{INSTAGRAM_URL && <><a href={INSTAGRAM_URL} target="_blank" rel="noopener">Follow on Instagram</a> · </>}<a href="#/privacy">Privacy</a></p>
       </div></footer>
     </div>
   );

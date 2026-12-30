@@ -8,9 +8,9 @@ export const mentorEmail = () => Array.from(BACKWARDS).reverse().join('');
    Turn it on for everyone only after real sign-in is added. */
 export const MENTOR_ENTRY = import.meta.env.DEV;
 
-/* Links shown in the app. Leave one empty to hide it. */
+/* Links shown in the app. Leave one empty to hide it. YouTube is on the You page and in the Subscribe step; Instagram is in the footer. */
 export const YOUTUBE_URL = 'https://www.youtube.com/@91_ashu';
-export const INSTAGRAM_URL = '';
+export const INSTAGRAM_URL = 'https://www.instagram.com/monkey_mile/';
 
 /* Nothing in the app is paid. Set this to true to sell the second half of the practice as "Full practice",
    once real sign-in and payment are ready. */
