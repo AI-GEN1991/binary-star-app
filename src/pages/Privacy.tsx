@@ -12,7 +12,7 @@ export function Privacy() {
         <ul>
           <li>The <strong>name</strong> you type, and your <strong>email</strong> if you add one.</li>
           <li>The worksheets you <strong>mark as done</strong>, and when.</li>
-          <li>Your <strong>lectures, likes, quiz scores and first answers</strong>, and the questions to practise again.</li>
+          <li>Your <strong>lectures, likes, quiz scores and first answers</strong>, and the questions to practice again.</li>
           <li>Whether you <strong>unlocked</strong> the quizzes.</li>
           <li>That you <strong>tapped Subscribe</strong>, so the button goes away. It opens YouTube, and we don’t see what you do there.</li>
           <li>Your <strong>comments, messages, nickname and colour</strong>.</li>
@@ -34,6 +34,7 @@ export function Privacy() {
         </>}
         <h2>Videos</h2>
         <p>Lectures play through YouTube’s privacy-enhanced player (youtube-nocookie.com). When you play one, YouTube’s own privacy policy applies.</p>
+        <p>The likes and comments marked “on YouTube” are the public ones from YouTube, read with YouTube API Services. By using them you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>; see also the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>. They come to you through GitHub, which receives your internet address. Your likes and comments in this app stay in this browser, unless you post them on YouTube yourself.</p>
         <h2>Removing your data</h2>
         <p>Open You and choose “Delete my data”. Clearing this browser’s site data removes everything. Questions? Write to us on the <a href="#/contact">Contact page</a>.</p>
         <h2>Fonts and code by others</h2>

@@ -859,3 +859,12 @@ body:has(.quiz[open]), body:has(.reels[open]), body:has(.sheet[open]), body.view
 .posts-q { width: 100%; margin-top: 12px; }
 @media (max-width: 400px) { .posts-b { gap: 8px; } .posts-b .btn { padding: 0 16px; } }
 .posts-0 { padding: 24px 0; color: var(--muted); }
+
+/* ---------- what YouTube shows, always named as YouTube's ---------- */
+.yt-live { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: .95rem; text-underline-offset: 3px; }
+.yt-live:hover { color: var(--ink); }
+.yt-too { display: inline-block; margin-left: 6px; color: inherit; }
+.cmt-too { margin: 6px 0; color: var(--muted); }
+.cmt-too a, .cmt-re { color: var(--ink); }
+.cmt-yt { margin-top: 18px; font: 600 1.05rem var(--head); }
+.cmt-re { margin-left: auto; font-size: .9rem; }

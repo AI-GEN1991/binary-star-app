@@ -3,6 +3,7 @@ import type { Video } from '../data/content';
 import { ended, watched } from '../lib/actions';
 import { videoStatus } from '../lib/learn';
 import { learnOf, useDB, meOf } from '../lib/store';
+import { counts, onYouTube, useLive } from '../lib/youtube';
 import { useApp } from './app-context';
 import { Comments } from './Comments';
 import { Ember, Mood } from './Ember';
@@ -30,6 +31,7 @@ export function useSay(): [Line, Say] {
 export function Player({ videos, autoplay, showTitle, line, say, onStart, onEnd, children }:
   { videos: Video[]; autoplay?: boolean; showTitle?: boolean; line: Line; say: Say; onStart?: () => void; onEnd: (vid: string) => void; children?: ReactNode }) {
   const [i, setI] = useState(0), [talk, setTalk] = useState(false), frame = useRef<HTMLDivElement>(null), v = videos[i], db = useDB(), app = useApp(), l = learnOf(db), seen = (id: string) => videoStatus(l, id) === 'Watched';
+  const live = useLive(), there = counts(live, v.id), toYT = (t: string) => <a className="yt-too" href={onYouTube(v.id)} target="_blank" rel="noopener">{t}</a>;
   const count = db.comments.filter((c) => c.vid === v.id).length;
   useEffect(() => { say('I’ll wait here. Enjoy the lecture!'); }, [say]);
   return (
@@ -41,11 +43,12 @@ export function Player({ videos, autoplay, showTitle, line, say, onStart, onEnd,
         {showTitle && <strong>{v.title}</strong>}
         {seen(v.id) && <Seen />}
         <span className="yt-links">
-          <Like vid={v.id} onSaved={(on) => on && say('Thank you!', 'fire')} />
+          <Like vid={v.id} onSaved={(on) => on && say('Thank you!', 'fire', 9000, toYT('Like it on YouTube too'))} />
           <Subscribe />
           <button type="button" className="yt-comment" aria-expanded={talk} onClick={() => (meOf(db) ? setTalk(!talk) : app.askProfile())}>{Icon.talk}<span className="t">Comment</span><span className="n">{count || ''}</span></button>
           <button type="button" className="yt-full" title="Full screen" aria-label="Full screen" onClick={() => frame.current?.requestFullscreen?.()}>{Icon.full}<span className="t">Full screen</span></button>
         </span>
+        <a className="yt-live" href={onYouTube(v.id)} target="_blank" rel="noopener">{there ? there + ' on YouTube' : 'Like or comment on YouTube'}</a>
       </div>
       {talk && <Comments key={v.id} vid={v.id} onPosted={() => say('Thanks for sharing!', 'happy')} />}
       {children}

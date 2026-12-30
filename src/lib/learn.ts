@@ -36,7 +36,7 @@ export function upNext(l: Learn, m: Map_) {
   const fresh = open.filter((c) => !m[c.id].done);
   return [...open.filter((c) => m[c.id].done && c !== r), ...fresh.filter((c) => c.order > from), ...fresh.filter((c) => c.order < from)].slice(0, 3);
 }
-/** Questions to practise again: never more than three, longest waiting first. */
+/** Questions to practice again: never more than three, longest waiting first. */
 export const due = (l: Learn, today = dayNo()) => Object.keys(l.mem).filter((id) => l.mem[id][1] <= today && question(id)).sort((a, b) => l.mem[a][1] - l.mem[b][1]).slice(0, 3);
 export function remember(l: Learn, a: Answer, today = dayNo()) {
   const e = l.mem[a.id];

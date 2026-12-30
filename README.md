@@ -9,6 +9,7 @@ Everything a person does is saved in their own browser. The only thing that can 
 - **Before Unlock:** the quiz and the worksheet of the first session someone watches are open. The others show a lock.
 - **Unlock** opens everything, for free.
 - **Subscribe** is the YouTube channel: the button opens YouTube's own "Subscribe to this channel?". It never opens anything in the app, because YouTube does not allow rewards for subscribing. Once tapped, the button is gone on that device (`yt` in the saved record).
+- **Likes and comments from YouTube** are read once an hour by `youtube.py` on the mentor's computer and published as `youtube.json` on the `youtube` branch (replaced each time, no history). The app shows them as YouTube's, next to its own, and hides them after 30 days without an update.
 - The rules are in `src/lib/access.ts`. The Instagram link is in `src/config.ts`.
 - To sell half of the practice later, set `PAID_PRACTICE` to `true` in `src/config.ts`. That first needs a server with sign-in: everything the app shows is in files that anyone can open.
 
