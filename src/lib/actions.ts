@@ -1,0 +1,85 @@
+import { Answer, DB, Learn, Role, freshLearn, getDB, learnOf, meOf, update } from './store';
+import { remember } from './learn';
+import { taken } from './board';
+import { sessionOf } from '../data/content';
+import { dayNo, newId } from './util';
+
+const learn = (change: (l: Learn) => void) => update((d) => change(learnOf(d)));
+
+/* ---------- profiles ---------- */
+export function enter(uid: string) {
+  return update((d) => {
+    const u = d.users[uid];
+    if (!u) return;
+    d.me = uid; u.seen = Date.now();
+    if (u.role === 'student') {                         // keep the steps taken before choosing a profile
+      const g = d.guest, l = u.learn;
+      l.trail = { ...g.trail, ...l.trail }; l.seen = [...new Set([...l.seen, ...g.seen])]; l.mem = { ...g.mem, ...l.mem }; l.pace = { ...g.pace, ...l.pace }; l.best = { ...g.best, ...l.best };
+      l.day ??= g.day; l.last ||= g.last; l.met ||= g.met;
+      d.guest = freshLearn();
+    }
+  });
+}
+export function addProfile(name: string, email: string, role: Role = 'student') {
+  const uid = newId();
+  const ok = update((d) => { d.users[uid] = { uid, name: name.trim().slice(0, 60), email: email.trim().slice(0, 120), role, created: Date.now(), seen: Date.now(), done: {}, reacts: {}, learn: freshLearn() }; });
+  return ok && enter(uid);
+}
+export function openMentor() {
+  const t = Object.values(getDB().users).find((u) => u.role === 'mentor');
+  return t ? enter(t.uid) : addProfile('Mentor', '', 'mentor');
+}
+export const leave = () => update((d) => { d.me = null; });
+export function forget(d: DB, uid: string) {
+  delete d.users[uid]; delete d.nicks[uid];
+  d.comments = d.comments.filter((c) => c.uid !== uid); d.messages = d.messages.filter((m) => m.uid !== uid); d.results = d.results.filter((r) => r.uid !== uid);
+  if (d.me === uid) d.me = null;
+}
+export const deleteMe = () => update((d) => { if (d.me) forget(d, d.me); });
+export const touch = () => update((d) => { const u = meOf(d); if (u) u.seen = Date.now(); });
+
+/* ---------- worksheets, likes, comments, messages ---------- */
+export const setDone = (id: string, on: boolean) => update((d) => { const u = meOf(d); if (!u) return; if (on) u.done[id] = Date.now(); else delete u.done[id]; });
+export const setReact = (key: string, on: boolean) => update((d) => { const u = meOf(d); if (!u) return; if (on) u.reacts[key] = Date.now(); else delete u.reacts[key]; });
+export const likes = (d: DB, vid: string) => Object.values(d.users).filter((u) => u.reacts['v_' + vid]).length;
+export const addComment = (vid: string, text: string) => update((d) => { const u = meOf(d); if (u) d.comments.push({ id: newId(), vid, uid: u.uid, name: u.name, text: text.slice(0, 500), at: Date.now() }); });
+export const removeComment = (id: string) => update((d) => { d.comments = d.comments.filter((c) => c.id !== id); });
+export const addMessage = (topic: string, text: string) => update((d) => { const u = meOf(d); if (u) d.messages.push({ id: newId(), uid: u.uid, name: u.name, email: u.email, topic, text: text.slice(0, 2000), at: Date.now() }); });
+
+/* ---------- leaderboard ---------- */
+export function takeNick(nick: string) {
+  let got = false;
+  update((d) => { if (d.me && !taken(d).has(nick)) { d.nicks[d.me] = nick; got = true; } });
+  return got;
+}
+export const leaveBoard = () => update((d) => { if (d.me) delete d.nicks[d.me]; });
+export const removeNick = (uid: string) => update((d) => { d.blocked.push(d.nicks[uid]); delete d.nicks[uid]; });
+
+/* ---------- lectures and quizzes ---------- */
+export const visit = (vid: string) => learn((l) => { l.trail[sessionOf(vid)] = 1; });
+/** A video started playing. Its short and music versions count as the same lecture. */
+export const watched = (vid: string) => { const s = sessionOf(vid); if (!learnOf(getDB()).seen.includes(s)) learn((l) => { l.seen.push(s); }); };
+export const met = () => { if (!learnOf(getDB()).met) learn((l) => { l.met = true; }); };
+export const opened = (course: string) => learn((l) => { l.last = course; l.met = true; });
+export const told = () => learn((l) => { l.told = true; });
+export const recall = (a: Answer) => learn((l) => remember(l, a));
+export function finishQuiz(o: { key: string; score: number; total: number; course?: string; lecture?: string; count: boolean; first: boolean }) {
+  learn((l) => {
+    if (o.lecture && o.course && o.first) l.pace[o.course] = [...(l.pace[o.course] || []), o.score].slice(-3);
+    if (!o.count) return;
+    if (o.lecture && o.first) { const t = dayNo(); l.day = [t, l.day && l.day[0] === t ? l.day[1] + 1 : 1]; }
+    const b = l.best[o.key];
+    if (!b || o.score / o.total > b[0] / b[1]) l.best[o.key] = [o.score, o.total];
+    if (o.lecture) l.trail[o.lecture] = 1;
+  });
+}
+/** First answers for the mentor's dashboard. The same id adds to one result (Reels add one by one). */
+export const saveResult = (id: string, quiz: string, answers: Answer[]) => update((d) => {
+  if (!d.me) return;
+  const r = d.results.find((x) => x.id === id);
+  if (r) { r.answers.push(...answers); r.at = Date.now(); } else d.results.push({ id, uid: d.me, quiz, answers, at: Date.now() });
+});
+
+/* ---------- Full practice: a student asks, the mentor opens it ---------- */
+export const askPlan = () => update((d) => { const u = meOf(d); if (u) u.asked = Date.now(); });
+export const setPlan = (uid: string, on: boolean) => update((d) => { const u = d.users[uid]; if (!u) return; if (on) u.plan = Date.now(); else delete u.plan; delete u.asked; });

@@ -1,0 +1,62 @@
+{
+ "modules": [],
+ "course": [
+  {
+   "id": "r01",
+   "no": "01",
+   "title": "The Reinforcement Learning Agent",
+   "module": 1,
+   "videos": [
+    {
+     "id": "XBBGV1Xu4ng",
+     "title": "The Reinforcement Learning Agent"
+    }
+   ]
+  },
+  {
+   "id": "r04",
+   "no": "02.1",
+   "title": "States and the Transition Matrix",
+   "module": 1,
+   "videos": [
+    {
+     "id": "1gRIwxzoeTc",
+     "title": "Markov Chains Full Lecture"
+    }
+   ]
+  },
+  {
+   "id": "r05",
+   "no": "02.2",
+   "title": "Stepping Forward",
+   "module": 1,
+   "videos": []
+  },
+  {
+   "id": "r06",
+   "no": "02.3",
+   "title": "Regular Chains and the Steady State",
+   "module": 1,
+   "videos": []
+  },
+  {
+   "id": "r02",
+   "no": "03",
+   "title": "MDP and the Bellman Equation",
+   "module": 1,
+   "videos": []
+  },
+  {
+   "id": "r03",
+   "no": "04",
+   "title": "Monte Carlo Methods",
+   "module": 1,
+   "videos": [
+    {
+     "id": "lUI3zmwq_H0",
+     "title": "The Monte Carlo Method"
+    }
+   ]
+  }
+ ]
+}

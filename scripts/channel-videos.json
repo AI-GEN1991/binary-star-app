@@ -1,0 +1,1077 @@
+{
+"MpRCY5YYvuQ": [
+"ReLU Explained: Can One Corner Do So Much?",
+"3:00",
+"video"
+],
+"u3Pp7XS6H9I": [
+"Sigmoid Function: How Do You Squash Infinity?",
+"3:00",
+"video"
+],
+"0PEKKGddeBA": [
+"Newton's Method and Interior Points: One Jump?",
+"3:00",
+"video"
+],
+"EL62g1DbLsc": [
+"KKT Conditions: Can You Prove It's the Best?",
+"3:00",
+"video"
+],
+"RzntDDpiMgc": [
+"Image Sensing Explained: How a Camera Sensor Turns Light into Numbers (Music Only)",
+"3:06",
+"video"
+],
+"PmSAfe2IdR4": [
+"Feature Pyramid Networks Explained: Detecting Small and Large Objects (Music Only)",
+"3:04",
+"video"
+],
+"nwdvYWvXc8Q": [
+"Deep Q-Networks (DQN) Explained: How AI Learned to Play Atari (Music Only)",
+"2:56",
+"video"
+],
+"vTYSFTTFBVM": [
+"Q-Learning Explained Step by Step: How a Robot Learns Its Way (Music Only)",
+"2:58",
+"video"
+],
+"XW79S1cE1bU": [
+"3D CNNs Explained: How AI Sees Motion in Video (Music Only)",
+"2:57",
+"video"
+],
+"3in7sI6v1JY": [
+"Bayer Filter Explained: How Your Camera Captures Colour (Music Only)",
+"3:02",
+"video"
+],
+"vd3aGX5jjqk": [
+"Image Captioning Explained: How CNN + RNN Describe a Photo (Music Only)",
+"3:00",
+"video"
+],
+"ZshymEha9TE": [
+"Bounding Boxes and IoU Explained: How Object Detectors Score Boxes (Music Only)",
+"3:02",
+"video"
+],
+"Obu6Fyn_KWE": [
+"CLIP Explained: How It Matches Images and Text (Zero-Shot) (Music Only)",
+"4:06",
+"video"
+],
+"xj2WRVLMeWA": [
+"Pinhole Camera Model Explained: How a Camera Turns 3D into 2D (Music Only)",
+"4:00",
+"video"
+],
+"Ny-HXPjyR9c": [
+"Supervised vs Unsupervised vs Semi-Supervised Learning (Music Only)",
+"4:07",
+"video"
+],
+"oFGlFaeocnM": [
+"Reinforcement Learning Explained: How Machines Learn by Trial and Error (Music Only)",
+"4:07",
+"video"
+],
+"mXLrVBEI5yc": [
+"Markov Chains Explained: Only Now Matters (Music Only)",
+"4:06",
+"video"
+],
+"E7sSEXi6Zqo": [
+"Monte Carlo Method Explained: Estimating π by Throwing Darts (Music Only)",
+"3:53",
+"video"
+],
+"Leu7Oz3LYP8": [
+"Empirical Risk Minimisation Explained: Why a Perfect Fit Can Be Wrong (Music Only)",
+"8:17",
+"video"
+],
+"SmFeDscrJ_4": [
+"YOLO Explained: How It Finds Every Object in One Look (Music Only)",
+"10:15",
+"video"
+],
+"ehWDjTPNbR8": [
+"K-Fold Cross-Validation Explained: Why One Test Score Can Lie (Music Only)",
+"9:12",
+"video"
+],
+"MhGlnO4mcdw": [
+"A* Search Explained: How It Finds the Shortest Path Fast (Music Only)",
+"3:08",
+"video"
+],
+"JVT01biCfF0": [
+"BFS, DFS and Uniform-Cost Search Explained: How Computers Solve Puzzles (Music Only)",
+"3:06",
+"video"
+],
+"7C-weh_T16I": [
+"Loss Functions Explained: How Wrong Is a Prediction? (Music Only)",
+"3:06",
+"video"
+],
+"NMUmXBeaBFA": [
+"4- vs 8-Connectivity Explained: Which Pixels Are Neighbours? (Music Only)",
+"9:14",
+"video"
+],
+"CQy9uXk24N0": [
+"Object Detection Explained: From Sliding Windows to YOLO (Music Only)",
+"9:08",
+"video"
+],
+"tmSmaO9VpXo": [
+"Scale Space Explained: How Computers Find Things at Any Size (Music Only)",
+"9:16",
+"video"
+],
+"6u9K7PgG2Ao": [
+"Harris Corner Detection Explained: Why Corners Are Best to Track (Music Only)",
+"9:12",
+"video"
+],
+"Ey0Rh1xlmO0": [
+"Connected Components Explained: How Computers Count Objects in a Photo (Music Only)",
+"9:16",
+"video"
+],
+"Sap5cbnsKqk": [
+"Erosion and Dilation Explained: Morphological Image Processing (Music Only)",
+"9:08",
+"video"
+],
+"-xSTXXElc0E": [
+"Image Thresholding Explained: Global, Otsu and Adaptive Methods (Music Only)",
+"9:02",
+"video"
+],
+"CT04FlGM0nM": [
+"Decision Trees Explained: Entropy and Gini Impurity (Music Only)",
+"9:16",
+"video"
+],
+"VMakOno2mpI": [
+"K-Means Clustering Explained: Finding Groups Without Labels (Music Only)",
+"9:20",
+"video"
+],
+"w-qGiXk5x4Q": [
+"Apriori Algorithm Explained: Which Items Sell Together? (Music Only)",
+"9:18",
+"video"
+],
+"ZLr1dmzWFxw": [
+"Naive Bayes Explained: How Spam Filters Work",
+"5:35",
+"video"
+],
+"cgBGRpIUgCM": [
+"RGB vs HSI Explained: How Computers See Colour (Music Only)",
+"4:36",
+"video"
+],
+"yHWywy2hxxg": [
+"What Is a Digital Image? From Light to a Grid of Numbers (Music Only)",
+"4:52",
+"video"
+],
+"NaeUlo5my3c": [
+"Gradient Descent Explained Step by Step: How Machines Learn (Music Only)",
+"7:08",
+"video"
+],
+"JZ0mfORGvew": [
+"Confusion Matrix Explained: Is Your Model Any Good? (Music Only)",
+"4:16",
+"video"
+],
+"PNW23ykrcX0": [
+"Convolution in CNNs Explained: How CNNs See Images (Music Only)",
+"5:44",
+"video"
+],
+"9zHF5ZYOiG0": [
+"Covariance and Eigenvectors: The Arrows That Never Turn (Music Only)",
+"5:42",
+"video"
+],
+"sq20iFmr5Ws": [
+"Hough Transform Explained: How Computers Find Lines in Images (Music Only)",
+"5:14",
+"video"
+],
+"ww_5sLEY80o": [
+"PCA Explained: Turning 3D Data into 2D (Music Only)",
+"5:12",
+"video"
+],
+"tQWlTb5l_4w": [
+"Pooling in CNNs Explained: Shrink Images, Keep What Matters (Music Only)",
+"5:08",
+"video"
+],
+"rEuBwasx9J0": [
+"Image Quantization and Bit Depth Explained: How Many Shades Are Enough? (Music Only)",
+"4:04",
+"video"
+],
+"hIwsYL7CcGY": [
+"MAE, MSE, RMSE and R² Explained: Which Error Metric Should You Use? (Music Only)",
+"4:04",
+"video"
+],
+"w7fZLzA4pos": [
+"ReLU Explained: The Simplest Rule in Deep Learning (Music Only)",
+"4:34",
+"video"
+],
+"xA2JU1jwdPs": [
+"Image Sampling Explained: Why Low Resolution Looks Blocky (Music Only)",
+"4:24",
+"video"
+],
+"A9-kb8fQI1U": [
+"SIFT Explained: How Computers Match the Same Point in Two Photos (Music Only)",
+"5:24",
+"video"
+],
+"g8-4EIfINKI": [
+"Sigmoid Function Explained: Turning Scores into Probabilities (Music Only)",
+"4:34",
+"video"
+],
+"8Jlr3ufl5b0": [
+"Image Filters Explained: How Blur, Sharpen and Edges Work (Music Only)",
+"4:20",
+"video"
+],
+"R9jjrvx7U3I": [
+"U-Net Explained: How AI Labels Every Pixel (Music Only)",
+"5:08",
+"video"
+],
+"yRzCC2eXmbU": [
+"Naive Bayes Explained: How Spam Filters Work (Music Only)",
+"4:52",
+"video"
+],
+"qkdZtCegCtI": [
+"Floating point: Why isn't 0.1 + 0.2 = 0.3?",
+"1:30",
+"short"
+],
+"nPa-KufWEd8": [
+"Attention as matrices: How does attention work?",
+"1:30",
+"short"
+],
+"KCgG8V5HBl4": [
+"Low rank: Can a table be thin?",
+"1:30",
+"short"
+],
+"P_1NLmwVGuM": [
+"Tensors and shapes: What shape is your data?",
+"1:30",
+"short"
+],
+"cKFqHzZxYy0": [
+"Fragile problems: Can a tiny change wreck it?",
+"1:30",
+"short"
+],
+"Ha26iCwDOzM": [
+"Symmetric matrices: Stretch, or twist?",
+"1:30",
+"short"
+],
+"SMUwa06GUPI": [
+"Perfectly square corners: How do you make it square?",
+"1:30",
+"short"
+],
+"mLIwStQ_HLU": [
+"Automatic differentiation: How does backward work?",
+"1:30",
+"short"
+],
+"UFTPYUHriGs": [
+"The Hessian: Bowl, dome or saddle?",
+"1:30",
+"short"
+],
+"DL0lF42oaoI": [
+"Matrix calculus: What shape is a slope?",
+"1:30",
+"short"
+],
+"2h-lrCXSIf0": [
+"Taylor series: Can you copy a curve?",
+"1:30",
+"short"
+],
+"_7TRooGWjz4": [
+"Many knobs, one slope: Which knob matters?",
+"1:30",
+"short"
+],
+"MHVvb3jA4VM": [
+"Shared information and perplexity: How much does a clue tell?",
+"1:30",
+"short"
+],
+"0xTe18Gieaw": [
+"KL divergence: How different are two guesses?",
+"1:30",
+"short"
+],
+"Cqi0ncuWl5Y": [
+"Cross-entropy: What is a chatbot scored on?",
+"1:30",
+"short"
+],
+"7u_zaCnDQxQ": [
+"Entropy: How many questions?",
+"1:30",
+"short"
+],
+"khla5Tsfz30": [
+"ROC, AUC and calibration: Is 90% sure really 90%?",
+"1:30",
+"short"
+],
+"Xz8LL3X0MuU": [
+"A/B tests and p-values: Better, or just lucky?",
+"1:30",
+"short"
+],
+"21mhhdKB198": [
+"How sure are we?",
+"1:30",
+"short"
+],
+"odRZSYjRPMw": [
+"Bias and variance, with maths: Why do darts miss?",
+"1:30",
+"short"
+],
+"_RdxeP5Gq3A": [
+"Priors and MAP: Can you trust 5 stars?",
+"1:30",
+"short"
+],
+"GZ4KkgS1AL8": [
+"Maximum likelihood: Which coin is it?",
+"1:30",
+"short"
+],
+"9yasrwuQNUw": [
+"Why averages settle down: Why do averages settle?",
+"1:30",
+"short"
+],
+"JvMXP1SC2KI": [
+"The cloud of two numbers: Do they move together?",
+"1:30",
+"short"
+],
+"VW71ztTsZ3w": [
+"Joint, marginal, independent: Do two things match?",
+"1:30",
+"short"
+],
+"Lkfwrdc1CqE": [
+"The family of distributions: How many goals?",
+"1:30",
+"short"
+],
+"P3g7fG9ygdU": [
+"Expected value and variance: Same average. Same risk?",
+"1:30",
+"short"
+],
+"xjM9-6X2Cvc": [
+"Random variables: Is chance a number?",
+"1:30",
+"short"
+],
+"oVKJCHisHHI": [
+"Why is AI confidently wrong?",
+"1:30",
+"short"
+],
+"wXkK6HvNT0o": [
+"Can an algorithm be fair?",
+"1:30",
+"short"
+],
+"JSiW4uCcooU": [
+"\"99% accurate\" can be useless",
+"1:30",
+"short"
+],
+"3McURVPLz1E": [
+"How chatbots pick the next word: How do chatbots write?",
+"1:30",
+"short"
+],
+"BMzFqcPr6Rs": [
+"Neural networks: What is a neural network?",
+"1:30",
+"short"
+],
+"iHbrU8Sw-9k": [
+"Memorising vs understanding: Memorise, or understand?",
+"1:30",
+"short"
+],
+"zDhcMGCOUPM": [
+"Step size: How big a step?",
+"1:30",
+"short"
+],
+"tYxM39DAHD8": [
+"Walking downhill: How does a machine learn?",
+"1:30",
+"short"
+],
+"63z8FrAk0GA": [
+"Maps of meaning: Can words do maths?",
+"1:30",
+"short"
+],
+"ZK_VQto3SPc": [
+"Clustering: Sort it with no answers?",
+"1:30",
+"short"
+],
+"3R38xCEGKyU": [
+"Matrices: What does a matrix do?",
+"1:30",
+"short"
+],
+"80vpsuwJLXQ": [
+"Distance: How close are two people?",
+"1:30",
+"short"
+],
+"lhsNKXJDEAM": [
+"Vectors: Can a list be an arrow?",
+"1:30",
+"short"
+],
+"-fN2IIjvbJ8": [
+"Yes or no: Spam, or not?",
+"1:30",
+"short"
+],
+"8j8PjOf-pjk": [
+"Many inputs, different weights: Which clue matters most?",
+"1:30",
+"short"
+],
+"HU-c1e-l-PQ": [
+"Measuring mistakes: How wrong is wrong?",
+"1:30",
+"short"
+],
+"pOrD2kP2klg": [
+"Best fit: Which line is best?",
+"1:30",
+"short"
+],
+"J6u2jl9b_c8": [
+"The straight line: What does a line predict?",
+"1:30",
+"short"
+],
+"Tq3g7F_zMNo": [
+"Functions: What is a function?",
+"1:30",
+"short"
+],
+"N-jvV8i_0Ds": [
+"Correlation is not causation: Does ice cream drown people?",
+"1:30",
+"short"
+],
+"wIxU9pNAsSE": [
+"The bell curve: Why the bell shape?",
+"1:30",
+"short"
+],
+"zrMFnlDlCs4": [
+"Bayes' theorem: Positive test. Ill?",
+"1:30",
+"short"
+],
+"OFA-JUI09TY": [
+"New information: What changes with a clue?",
+"1:30",
+"short"
+],
+"IQRQm8oRm3U": [
+"What 70% means: What does 70% mean?",
+"1:30",
+"short"
+],
+"M5OoDoLIK_A": [
+"Samples and bias: Who did you ask?",
+"1:30",
+"short"
+],
+"CAtNZay1BPc": [
+"Reading charts: Is that chart honest?",
+"1:30",
+"short"
+],
+"OdMj3AqKrc8": [
+"Spread: Same average, different story",
+"1:30",
+"short"
+],
+"Iz79YkjTjMQ": [
+"Can an average lie?",
+"1:30",
+"short"
+],
+"J2NvIWnVdqE": [
+"Everything Becomes Numbers: How does AI see?",
+"1:30",
+"short"
+],
+"j5oeTDFYjKk": [
+"What Is AI Really Doing?",
+"1:30",
+"short"
+],
+"9M7RbN3xtiI": [
+"Batch Normalization: Who Tidied the Numbers?",
+"1:30",
+"short"
+],
+"oIcNdq0Ja5A": [
+"Weight Initialization: Why Not Start at Zero?",
+"1:30",
+"short"
+],
+"nasPS5W1Yxs": [
+"Regularization: Learning or Memorizing?",
+"1:30",
+"short"
+],
+"Tq7wzPRDyr0": [
+"Dropout Explained: Break It to Make It Better?",
+"1:30",
+"short"
+],
+"TtAVHDQ3upI": [
+"Softmax Explained: How Sure Is It?",
+"1:30",
+"short"
+],
+"NV532BHDfIU": [
+"Leaky ReLU: Can a Leak Save a Dead Neuron?",
+"1:30",
+"short"
+],
+"5PiEQRQYCmc": [
+"ReLU Explained: Can One Corner Do So Much?",
+"1:30",
+"short"
+],
+"m_M27bEJja0": [
+"Tanh Explained: Why Balance at Zero?",
+"1:30",
+"short"
+],
+"YJjtevN4Pmc": [
+"Sigmoid Function: How Do You Squash Infinity?",
+"1:30",
+"short"
+],
+"NxNohr6sYRs": [
+"Newton's Method and Interior Points: One Jump?",
+"1:30",
+"short"
+],
+"30HLeyj4Uj8": [
+"KKT Conditions: Can You Prove It's the Best?",
+"1:30",
+"short"
+],
+"gshdyfWzy74": [
+"Duality Explained: What Does a Limit Cost?",
+"1:30",
+"short"
+],
+"9sHtpDo6BdA": [
+"Linear Programming: Why Always the Corner?",
+"1:30",
+"short"
+],
+"nCxDQp0tesA": [
+"Projected Gradient Descent: What If You Step Outside?",
+"1:30",
+"short"
+],
+"123KZnp3JLY": [
+"Proximal Gradient: Why Do Small Ones Vanish?",
+"1:30",
+"short"
+],
+"qA8Hxr82izg": [
+"Subgradients: What's the Slope at a Corner?",
+"1:30",
+"short"
+],
+"1DkTZNK7hWE": [
+"Convergence Rates: Ten Steps or 10,000?",
+"1:30",
+"short"
+],
+"tNITZCqwWiQ": [
+"Building Convex Functions: Can You Snap Them Together?",
+"1:30",
+"short"
+],
+"DGE_2OrAC3Q": [
+"Local Means Global: It's Flat, Are You Done?",
+"1:30",
+"short"
+],
+"AqF3wmXQKMw": [
+"Convex Functions: Any Fake Bottoms?",
+"1:30",
+"short"
+],
+"GFXOxbQCCyw": [
+"Convex Sets: Can You Go Straight?",
+"1:30",
+"short"
+],
+"G34iz7rIz10": [
+"Empirical Risk Minimization: Are Twenty Mangoes Enough?",
+"1:30",
+"short"
+],
+"izdT2Ro0zYg": [
+"Large Language Models: Is It Just Guessing?",
+"1:30",
+"short"
+],
+"_loeQdch0dY": [
+"Discriminative vs Generative Models: The Line or the Map?",
+"1:30",
+"short"
+],
+"A1i4uvSyQfQ": [
+"Traditional AI vs Generative AI: Pick or Create?",
+"1:30",
+"short"
+],
+"h1EZ2-FsM6w": [
+"Backpropagation Explained: Who's to Blame?",
+"1:30",
+"short"
+],
+"FVH3tb4O8Nc": [
+"Generative AI Explained: How Does It Invent?",
+"1:30",
+"short"
+],
+"esXQmnukYEk": [
+"Activation Functions: Why Do Networks Need a Bend?",
+"1:30",
+"short"
+],
+"uIuASPVNKmE": [
+"The Artificial Neuron: Can a Tiny Sum Think?",
+"1:30",
+"short"
+],
+"74kpyq5ZSVA": [
+"Bias in Machine Learning: Where Do You Start?",
+"1:30",
+"short"
+],
+"tqnLogoSq6w": [
+"Loss Function Explained: How Wrong Is Wrong?",
+"1:30",
+"short"
+],
+"Bd8yi-CnsXY": [
+"Weights in Machine Learning: Which Clue Matters More?",
+"1:30",
+"short"
+],
+"sKCurJNgf4o": [
+"Learning Rate for Beginners: How Big a Step?",
+"1:30",
+"short"
+],
+"XkqYsl45ZIY": [
+"Evaluation Metrics: 95% Right, Still Useless?",
+"1:30",
+"short"
+],
+"FjpesCYuG6M": [
+"Testing Set Explained: Did It Learn or Memorize?",
+"1:30",
+"short"
+],
+"Zbh04Rl0vDk": [
+"Training Set Explained: What Did It Study?",
+"1:30",
+"short"
+],
+"4JPa6i93_1A": [
+"Deep Learning Terms: Is It All One Big Loop?",
+"1:30",
+"short"
+],
+"oRKQSCyOiaQ": [
+"Machine Learning Terms: What Do These Words Mean?",
+"1:30",
+"short"
+],
+"jAr3pbaYwqc": [
+"Saddles and Flat Valleys: Can Noise Save It?",
+"1:30",
+"short"
+],
+"TUUZ1bdgzgk": [
+"Quieting SGD Noise: Averaging and SVRG",
+"1:30",
+"short"
+],
+"sGiqTS754iw": [
+"Weight Decay: What Keeps Pulling It to Zero?",
+"1:30",
+"short"
+],
+"PaHfdBj4OSI": [
+"AdaGrad Explained: Why Do Steps Shrink?",
+"1:30",
+"short"
+],
+"qDPMcugDn0Y": [
+"Momentum in SGD: Can It Even Stop?",
+"1:30",
+"short"
+],
+"rVntrBR2SNU": [
+"Shuffling Data: Why Shuffle First?",
+"1:30",
+"short"
+],
+"SRb5a4NT__E": [
+"Learning Rate Schedules: Start Big, End Small",
+"1:30",
+"short"
+],
+"Sr0EcjQVBkk": [
+"Learning Rate in SGD: Too Slow or Too Fast?",
+"1:30",
+"short"
+],
+"K1KbE2hwVeI": [
+"Batch Size: Is Bigger Always Better?",
+"1:30",
+"short"
+],
+"sYU8P6f1Xx4": [
+"Noisy Gradients: Can You Trust Them?",
+"1:30",
+"short"
+],
+"UcoKo0RWDZk": [
+"Convolution Explained: What Can One Window See?",
+"1:30",
+"short"
+],
+"qZRenEIlC2w": [
+"Slopes of a Matrix: Who Gets the Blame?",
+"1:30",
+"short"
+],
+"TonOV4ECqxU": [
+"Bowls and Saddles: The Shape Inside a Matrix",
+"1:30",
+"short"
+],
+"QGj13lokv_E": [
+"Gaussian Elimination: Which One Goes to Zero?",
+"1:30",
+"short"
+],
+"YNOqONakD6g": [
+"Rotation Matrices: Turn Without Stretching",
+"1:30",
+"short"
+],
+"ViYo7rK0znw": [
+"The Transpose: What Does One Flip Do?",
+"1:30",
+"short"
+],
+"CpohFxzhRnI": [
+"Special Matrices: Can a Matrix Do Nothing?",
+"1:30",
+"short"
+],
+"QX1uVSigTQM": [
+"How to Read a Matrix: Row or Column?",
+"1:30",
+"short"
+],
+"KsJ1YoMNt5Q": [
+"High Dimensions: Where Did the Middle Go?",
+"1:30",
+"short"
+],
+"OPeKrbgj7bw": [
+"Planes and Margins: How Wide Is the Street?",
+"1:30",
+"short"
+],
+"jCP53m57N2o": [
+"Vector Projection: Is It Just a Shadow?",
+"1:30",
+"short"
+],
+"wwKg5f4LGWA": [
+"The Dot Product: Do They Agree?",
+"1:30",
+"short"
+],
+"lMLGSAC6p8o": [
+"Distance and Nearest Neighbours: Who's the Closest?",
+"1:30",
+"short"
+],
+"NnYAqefoaQ4": [
+"Vector Norms: How Long Is It, Really?",
+"1:30",
+"short"
+],
+"QODE94Wwf0I": [
+"Adding and Scaling Vectors: Two Trips, One Shortcut",
+"1:30",
+"short"
+],
+"7k1apVBEbOw": [
+"What Is a Vector? Arrow, List or Mango",
+"1:30",
+"short"
+],
+"4vYNODvOaCU": [
+"Principal Component Analysis: Where Does Data Spread?",
+"1:30",
+"short"
+],
+"b0El02bvmqU": [
+"Singular Value Decomposition: Just Three Moves",
+"1:30",
+"short"
+],
+"BYPDGozsA1U": [
+"Eigenvectors Explained: Which One Never Turns?",
+"1:30",
+"short"
+],
+"_xLvTfKn938": [
+"Change of Basis: Same Place, New Address",
+"1:30",
+"short"
+],
+"rClGG3XCHgQ": [
+"Least Squares: What If Nothing Fits?",
+"1:30",
+"short"
+],
+"GOns9KPdc1s": [
+"Matrix Rank: How Much Survives?",
+"1:30",
+"short"
+],
+"tJHopnGYZxM": [
+"Inverse Matrices: Can You Undo It?",
+"1:30",
+"short"
+],
+"OuEKD5TlH4k": [
+"Determinants Explained: How Much Bigger?",
+"1:30",
+"short"
+],
+"mZ-ELp4IpKA": [
+"Cosine Similarity: How Alike Are They?",
+"1:30",
+"short"
+],
+"frA7dSDIoAQ": [
+"Matrix Multiplication: Does Order Matter?",
+"1:30",
+"short"
+],
+"f0mP_aVqdtw": [
+"Matrices Explained: How Four Numbers Move Space",
+"1:30",
+"short"
+],
+"P9ft3tFjlTs": [
+"Span Explained: Where Can Two Arrows Reach?",
+"1:30",
+"short"
+],
+"6a8Z4ibh4w0": [
+"Gradient Flow: What If There Were No Steps?",
+"1:30",
+"short"
+],
+"h5kP3mcLajM": [
+"Lagrange Multipliers: The Best Spot Inside the Fence",
+"1:30",
+"short"
+],
+"8ZAsHukuLbI": [
+"Jacobians Explained: Can You Bend Space?",
+"1:30",
+"short"
+],
+"5uk3aDtxpfw": [
+"Probability as Area: Exactly 170 cm Has Zero Chance?",
+"1:30",
+"short"
+],
+"E9FddDDUSZ4": [
+"Integrals Explained: How Much Is Under It?",
+"1:30",
+"short"
+],
+"XQzjqisPNBI": [
+"Minima, Maxima and Saddles: Is Flat Always the Bottom?",
+"1:30",
+"short"
+],
+"3C1qJTleu3c": [
+"Exponentials and Logs: Why Is e Everywhere?",
+"1:30",
+"short"
+],
+"a31AtRNALXs": [
+"Derivative Rules: Why Does x² Become 2x?",
+"1:30",
+"short"
+],
+"fAbsZ0hMrVY": [
+"Limits Explained: Will It Ever Arrive?",
+"1:30",
+"short"
+],
+"Yoat4LpJm14": [
+"Functions in Machine Learning: What's Inside the Machine?",
+"1:30",
+"short"
+],
+"39LbskGk8fs": [
+"Moving Averages: What Does It Forget?",
+"1:30",
+"short"
+],
+"eepQ0z3pvP0": [
+"Averages and Noise: How Wrong Is a Guess?",
+"1:30",
+"short"
+],
+"4Vl6xoSWLpw": [
+"Repeated Multiplication: Explode or Vanish?",
+"1:30",
+"short"
+],
+"8TD7YtyXixM": [
+"Curvature: Same Start, Different End?",
+"1:30",
+"short"
+],
+"JOvtEilGSlg": [
+"The Gradient: Which Way Is Up?",
+"1:30",
+"short"
+],
+"r_gcviivKGU": [
+"Vectors: Where Does It Point?",
+"1:30",
+"short"
+],
+"VxWpHN_BiNk": [
+"The Chain Rule: Who Is Pulling Whom?",
+"1:30",
+"short"
+],
+"Jxy6pQ_iWGs": [
+"Slope and Derivatives: How Steep Is It?",
+"1:30",
+"short"
+],
+"F6P0VI-hoCM": [
+"Deep Neural Networks: Why Go So Deep?",
+"1:30",
+"short"
+],
+"uwt29zARF5w": [
+"Shallow Neural Networks: Is One Layer Enough?",
+"1:30",
+"short"
+],
+"3VnIfWY0MN8": [
+"Neural Networks: Can Simple Parts Think Together?",
+"1:30",
+"short"
+],
+"JpXpQIH4tu8": [
+"The Perceptron: How a Machine Learns Yes or No",
+"1:30",
+"short"
+],
+"IYmOjqF68jY": [
+"Stochastic Gradient Descent: Wrong Turns, but Faster?",
+"1:30",
+"short"
+],
+"gE1140MAA2E": [
+"Gradient Descent Explained: Downhill, Blindfolded",
+"1:30",
+"short"
+],
+"uHoUixEBh7c": [
+"Adam Optimizer Explained: How Does It Remember?",
+"1:30",
+"short"
+],
+"CFANs3Uj4hw": [
+"RMSProp: Why One Speed Never Fits All Weights",
+"1:30",
+"short"
+],
+"NjlZHZuxB2E": [
+"Nesterov Momentum: Look Before You Leap",
+"1:30",
+"short"
+],
+"dusLroYfTxo": [
+"SGD vs Adam: Who Gets There First?",
+"1:30",
+"short"
+]
+}

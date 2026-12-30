@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest';
+import { CHANNEL_VIDEOS, COURSES, MODULES, SHEETS, isReel, question, questionsOf, reelOf, sessionOf, versions } from '../src/data/content';
+import { due, eachTakes, pace, progress, progressMap, reelGroups, remember, shorter, todayStep, upNext } from '../src/lib/learn';
+import { FREE_SESSIONS, FREE_SHEETS, half, practice, sheetAccess, TRY_VIDEOS } from '../src/lib/access';
+import { freeNicks, NICK_A, NICK_B, ranking } from '../src/lib/board';
+import { emptyDB, freshLearn, User } from '../src/lib/store';
+import { monday } from '../src/lib/util';
+import { axis, classOf, courseByKey, csvText, draft } from '../src/dash/data';
+import { buildSample } from '../src/dash/sample';
+import { pickQuestions } from '../src/lectures/Quiz';
+
+const user = (uid: string, done: Record<string, number> = {}): User => ({ uid, name: uid, email: '', role: 'student', created: 0, seen: Date.now(), done, reacts: {}, learn: freshLearn() });
+
+describe('content', () => {
+  it('is complete', () => {
+    expect(SHEETS).toHaveLength(48);
+    for (const c of COURSES) for (const v of c.ids) { expect(questionsOf(v).length).toBeGreaterThan(0); questionsOf(v).forEach((q) => expect(question(q), q).not.toBeNull()); }
+    expect(COURSES.every((c) => new Set(c.parts.flatMap((p) => p.ids)).size === new Set(c.ids).size)).toBe(true);
+  });
+  it('every quiz has questions', () => COURSES.forEach((c) => c.parts.forEach((part) => { const q = pickQuestions({ kind: 'part', part }); expect(q.length).toBe(part.count); expect(new Set(q.map((x) => x.id)).size).toBe(q.length); })));
+});
+describe('channel', () => {
+  const sessions = [...new Set(COURSES.flatMap((c) => c.ids))];
+  it('uses every video and every Short', () => {
+    expect(CHANNEL_VIDEOS).toHaveLength(409);
+    const shown = new Set([...sessions.flatMap((v) => versions(v).map((x) => x.id)), ...SHEETS.flatMap((s) => s.videos.map((v) => v.id))]);
+    expect(CHANNEL_VIDEOS.filter((v) => !shown.has(v))).toEqual([]);
+    expect(CHANNEL_VIDEOS.filter(isReel)).toHaveLength(226);
+    const reels = reelGroups(freshLearn()).flatMap((g) => g.subs.flatMap((s) => s.ids));
+    expect(new Set(reels).size).toBe(226); expect(reels).toHaveLength(226);
+  });
+  it('counts a short or music version as its lecture', () => {
+    const v = sessions.find((x) => versions(x).length === 3)!;
+    versions(v).forEach((x) => { expect(sessionOf(x.id)).toBe(v); expect(questionsOf(x.id)).toEqual(questionsOf(v)); });
+    expect(isReel(reelOf(v)!)).toBe(true);
+  });
+  it('has four different answers for every question', () => sessions.flatMap(questionsOf).forEach((id) => { const q = question(id)!; expect(new Set(q.options).size, q.text).toBe(4); expect(q.why).toBeTruthy(); }));
+});
+describe('free and paid', () => {
+  const sessions = [...new Set(COURSES.flatMap((c) => c.ids))], free = [...FREE_SESSIONS], paid = sessions.filter((v) => !FREE_SESSIONS.has(v));
+  const db = (more: Partial<User> = {}, seen: string[] = []) => { const d = emptyDB(); d.users.a = { ...user('a'), ...more }; d.users.a.learn.seen = seen; d.me = 'a'; return d; };
+  it('keeps half free, and every series starts free', () => {
+    expect(Math.abs(free.length / sessions.length - 0.5)).toBeLessThan(0.01);
+    expect(Math.abs(FREE_SHEETS.size / SHEETS.length - 0.5)).toBeLessThan(0.03);
+    MODULES.forEach((m) => expect(FREE_SHEETS.has(m.sheets[0].id)).toBe(true));
+    COURSES.forEach((c) => expect(c.ids.some((v) => FREE_SESSIONS.has(v)), c.title).toBe(true));
+    expect([...half([['a', 'b'], ['a', 'c', 'd']])]).toEqual(['a', 'c']);
+  });
+  it('asks for Subscribe after three videos, but keeps those three open', () => {
+    const seen = free.slice(0, TRY_VIDEOS);
+    expect(practice(db(), free[5])).toBe('open');
+    expect(practice(db({}, seen.slice(0, 2)), free[5])).toBe('open');
+    expect(practice(db({}, seen), free[5])).toBe('join');
+    expect(practice(db({}, seen), seen[0])).toBe('open');
+    expect(practice(db({ reacts: { channel: true } as never }, seen), free[5])).toBe('open');
+    expect(sheetAccess(db({}, seen), [...FREE_SHEETS][0])).toBe('join');
+  });
+  it('opens the second half with Full practice or for the mentor', () => {
+    expect(practice(db({ reacts: { channel: true } as never }), paid[0])).toBe('plan');
+    expect(practice(db({ plan: 1 }, free.slice(0, 5)), paid[0])).toBe('open');
+    expect(practice(db({ role: 'mentor' }), paid[0])).toBe('open');
+    expect(sheetAccess(db(), 'practice')).toBe('plan'); expect(sheetAccess(db({ plan: 1 }), 'practice')).toBe('open');
+  });
+});
+describe('learning path', () => {
+  it('never locks a video: the path always has a next step until the end', () => {
+    const c = COURSES[0], l = freshLearn();
+    for (let n = 0; n < c.ids.length; n++) { const p = progress(c, l); expect(p.done).toBe(n); l.trail[p.next!.vid] = 1; }
+    expect(progress(c, l).next).toBeNull();
+  });
+  it('brings a missed question back after 1, 3 and 7 days, then lets it go', () => {
+    const l = freshLearn(), id = questionsOf(COURSES[0].ids[0])[0], a = (ok: boolean) => ({ id, ok, q: '', a: '' });
+    remember(l, a(false), 100); expect(due(l, 100)).toEqual([]); expect(due(l, 101)).toEqual([id]);
+    remember(l, a(true), 100); expect(l.mem[id]).toEqual([0, 101]);            // too early to count
+    remember(l, a(true), 101); expect(l.mem[id]).toEqual([1, 104]);
+    remember(l, a(true), 104); expect(l.mem[id]).toEqual([2, 111]);
+    remember(l, a(true), 111); expect(l.mem[id]).toBeUndefined();
+  });
+  it('asks at most three review questions', () => { const l = freshLearn(); COURSES[0].ids.flatMap(questionsOf).slice(0, 8).forEach((q) => { l.mem[q] = [0, 1]; }); expect(due(l, 5).length).toBe(3); });
+  it('adapts the pace', () => { const l = freshLearn(); expect(pace(l, 'x')).toBe('steady'); l.pace.x = [3, 3]; expect(pace(l, 'x')).toBe('fast'); l.pace.x = [3, 3, 1]; expect(pace(l, 'x')).toBe('gentle'); });
+  it('suggests one step and three courses', () => { const l = freshLearn(), m = progressMap(l); expect(todayStep(l, m)?.course).toBe(COURSES[0]); expect(upNext(l, m)).toHaveLength(3); });
+  it('offers an open Reel as a shorter version', () => { const v = COURSES.flatMap((c) => c.ids).find((x) => !isReel(x) && shorter(x)); expect(v && isReel(shorter(v)!)).toBeTruthy(); });
+  it('describes every part and groups Reels', () => { COURSES.forEach((c) => c.parts.forEach((p) => expect(eachTakes(p)).toMatch(/min each$/))); const g = reelGroups(freshLearn()); expect(g.length).toBeGreaterThan(1); g.forEach((x) => x.subs.forEach((s) => s.ids.forEach((v) => expect(isReel(v)).toBe(true)))); });
+});
+describe('leaderboard', () => {
+  it('never offers a name that is taken or removed, even when names run out', () => {
+    const d = emptyDB(); let i = 0;
+    for (const a of NICK_A) for (const b of NICK_B) if (i++ % 2) d.nicks['u' + i] = a + ' ' + b; else d.blocked.push(a + ' ' + b);
+    const no = new Set([...Object.values(d.nicks), ...d.blocked]), got = freeNicks(d);
+    expect(got).toHaveLength(6); expect(new Set(got).size).toBe(6); got.forEach((n) => expect(no.has(n)).toBe(false));
+  });
+  it('ranks by worksheets, shares places, and carries no names or emails', () => {
+    const d = emptyDB(), t = Date.now(), old = monday().getTime() - 1;
+    d.users = { a: user('a', { [SHEETS[0].id]: t }), b: user('b', { [SHEETS[0].id]: t }), c: user('c', { [SHEETS[0].id]: old, [SHEETS[1].id]: old }) };
+    d.nicks = { a: 'Pixel Fox', b: 'Neon Owl', c: 'Lucky Lynx' };
+    expect(ranking(d, 'week').map((r) => [r.nick, r.rank])).toEqual([['Neon Owl', 1], ['Pixel Fox', 1]]);
+    expect(ranking(d, 'all')[0].nick).toBe('Lucky Lynx');
+    expect(Object.keys(ranking(d, 'all')[0]).some((k) => /name|email/.test(k))).toBe(false);
+  });
+});
+describe('dashboard', () => {
+  const d = emptyDB(); buildSample(d);
+  it('fills both courses from the sample class', () => { expect(classOf(d, courseByKey('cv')).students.length + classOf(d, courseByKey('aiml')).students.length).toBeGreaterThanOrEqual(24); expect(classOf(d, courseByKey('aiml')).students.length).toBeGreaterThan(4); expect(new Set(Object.values(d.nicks)).size).toBe(Object.keys(d.nicks).length); });
+  it('writes a safe CSV and email draft', () => {
+    const x = emptyDB(); x.users = { a: { ...user('a'), name: '=1+1, "x"', email: 'a@example.com' } };
+    const c = classOf(x, courseByKey('cv'));
+    expect(csvText(c).split('\n')[1].startsWith('"\'=1+1, ""x"""')).toBe(true);
+    expect(draft(c.students[0], c, 'nudge')).toMatch(/^mailto:a%40example\.com\?subject=.*&body=/);
+  });
+  it('keeps the axis round', () => { expect(axis(0).top).toBe(1); expect(axis(7)).toEqual({ top: 8, lines: [2, 4, 6, 8] }); });
+});
