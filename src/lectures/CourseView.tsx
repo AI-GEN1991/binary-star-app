@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Course, lecture, readOf } from '../data/content';
 import { FREE_SESSIONS, hasPlan, joined, partPractice, practice } from '../lib/access';
 import { focus, opened } from '../lib/actions';
-import { isDone, pace, progress, sessionStatus } from '../lib/learn';
+import { chosen, isDone, pace, progress, sessionStatus } from '../lib/learn';
 import { go, kept } from '../lib/router';
 import { learnOf, meOf, useDB } from '../lib/store';
 import { useApp } from '../ui/app-context';
@@ -11,7 +11,7 @@ import { Cover } from '../ui/Cover';
 import { Ember } from '../ui/Ember';
 import { Icon } from '../ui/icons';
 import { Seen } from '../ui/Seen';
-import { Scope } from '../ui/Tiles';
+import { Mine, Scope } from '../ui/Tiles';
 import { Quiz, QuizSpec } from './Quiz';
 import { Trail } from './signs';
 import { afterQuiz, watchPath } from './Watch';
@@ -19,7 +19,7 @@ import { Worksheet } from './Worksheet';
 
 /** One course: its picture, one big button, and the map of its stops. Every stop plays on the full screen. */
 export function CourseView({ course }: { course: Course }) {
-  const db = useDB(), app = useApp(), l = learnOf(db), full = hasPlan(db), member = joined(db), p = progress(course, l), whole = p.done === p.all, mine = l.goal === course.id, nv = p.next?.vid || '';
+  const db = useDB(), app = useApp(), l = learnOf(db), full = hasPlan(db), member = joined(db), p = progress(course, l), whole = p.done === p.all, mine = l.goals.includes(course.id), nv = p.next?.vid || '';
   const [all, setAll] = useState(false), [parts, setParts] = useState<string[]>([(p.next || { part: course.parts[0] }).part.id]), [quiz, setQuiz] = useState<QuizSpec | null>(null), [page, setPage] = useState(''), title = useRef<HTMLHeadingElement>(null);
   const brief = !all && !whole;                         // one stop behind and two ahead; "See all" opens the whole map
   useEffect(() => { opened(course.id); title.current?.focus({ preventScroll: true }); }, [course]);
@@ -29,6 +29,7 @@ export function CourseView({ course }: { course: Course }) {
 
   return (
     <main id="main" tabIndex={-1} className="wrap">
+      {mine && <Mine list={chosen(l)} at={course} onPick={(id) => { focus(id); go('/lectures', true); }} />}
       <section className="chead" aria-label="Course" data-hue={course.cat} style={{ '--pct': (100 * p.done) / p.all + '%' } as React.CSSProperties}>
         <Cover art={artOf(course.id)} hue={course.cat} />
         {mine ? <Scope page="/lectures" all={false} /> : <a className="back ico-b" aria-label="All lectures" href={'#' + kept('lec-list', '/lectures?all=1')}>{Icon.next}</a>}
@@ -39,7 +40,7 @@ export function CourseView({ course }: { course: Course }) {
             <p className="ch-n"><b>{lecture(nv).title}</b>{readOf(nv)?.idea}</p>
             {pace(l, course.id) === 'fast' && practice(db, nv) === 'open' && <div className="ch-l"><button type="button" className="txt" onClick={() => setQuiz({ kind: 'lecture', vid: nv, part: p.next!.part, course, skip: true })}>Know this? Try the quiz</button></div>}
           </> : <p className="ch-done">Course finished. Well done!</p>}
-          <div className="ch-l">{mine ? <a className="txt" href="#/choose">{whole ? 'Choose the next course' : 'Change course'}</a> : !whole && <button type="button" className="txt" onClick={() => { focus(course.id); app.say('This is your course now.', 'happy'); }}>Focus on this course</button>}</div>
+          <div className="ch-l">{mine ? <a className="txt" href="#/choose">{whole ? 'Choose what comes next' : 'Change courses'}</a> : !whole && <button type="button" className="txt" onClick={() => { focus(course.id); app.say('Added to your courses.', 'happy'); }}>Add to my courses</button>}</div>
         </div>
       </section>
       <div className="path">

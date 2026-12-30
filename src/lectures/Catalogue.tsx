@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { CATS, COURSES, Course, courseById, lecture } from '../data/content';
-import { Map_, progressMap, resume } from '../lib/learn';
+import { CATS, COURSES, Course, lecture } from '../data/content';
+import { current, Map_, progressMap, resume } from '../lib/learn';
 import { go, keep } from '../lib/router';
 import { learnOf, useDB } from '../lib/store';
 import { smooth } from '../lib/util';
@@ -53,7 +53,7 @@ export function CourseTile({ c, ws = [], map }: { c: Course; ws?: string[]; map:
   return <a className="tall-t" data-hue={c.cat} href={'#/course/' + c.id + (p.next ? '/' + p.next.vid : '')} style={{ '--pct': (100 * p.done) / p.all + '%' } as React.CSSProperties}><Cover art={artOf(c.id)} hue={c.cat} /><i className="go-i" aria-hidden="true">{all ? Icon.check : Icon.play}</i><b><Lit text={c.title} ws={ws} /></b>{all ? <Seen mark /> : p.done > 0 && <i className="bar" role="img" aria-label="Started" />}</a>;
 }
 
-/** Every course. With a chosen course the address says ?all=1, because plain /lectures shows that course. */
+/** Every course. With chosen courses the address says ?all=1, because plain /lectures shows those. */
 const ALL = '/lectures?all=1';
 /** Every course, laid out like Shorts: the subjects, one big button, then a row for each subject. A search or a filter shows its results instead. */
 export function Catalogue({ query }: { query: URLSearchParams }) {
@@ -82,11 +82,11 @@ export function Catalogue({ query }: { query: URLSearchParams }) {
   );
   const done = (id: string) => { const cs = COURSES.filter((c) => c.cat === id); return (100 * cs.reduce((a, c) => a + map[c.id].done, 0)) / cs.reduce((a, c) => a + map[c.id].all, 0); };
 
-  const rows = !ws.length && !chips.length && !v.sort, mine = courseById(l.goal), go1 = (mine && map[mine.id].next ? mine : null) || resume(l, map) || COURSES.find((c) => map[c.id].next);
+  const rows = !ws.length && !chips.length && !v.sort, go1 = current(l, map) || resume(l, map) || COURSES.find((c) => map[c.id].next);
   return (
     <>
       <header className="find"><div className="wrap find-in">
-        <h1 className="view-t">Lectures</h1>{mine && <Scope page="/lectures" all />}
+        <h1 className="view-t">Lectures</h1>{l.goals.length > 0 && <Scope page="/lectures" all />}
         <div className="find-r">
           <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); (document.activeElement as HTMLElement)?.blur(); results.current?.scrollIntoView({ behavior: smooth() }); }}>{Icon.search}<input type="search" aria-label="Search courses and lectures" placeholder="Search" autoComplete="off" enterKeyHint="search" maxLength={80} value={text} onChange={(e) => { setText(e.target.value); set({ q: e.target.value }); }} /></form>
           <button type="button" className={'more' + (chips.length || v.sort ? ' on' : '')} aria-label="Filter and sort" aria-haspopup="dialog" onClick={() => setSheet(true)}>{Icon.filter}</button>

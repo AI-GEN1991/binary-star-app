@@ -17,7 +17,7 @@ export function enter(uid: string) {
     if (u.role === 'student') {                         // keep the steps taken before choosing a profile
       const g = d.guest, l = u.learn;
       l.trail = { ...g.trail, ...l.trail }; for (const [v, p] of Object.entries(g.plays)) if (p > (l.plays[v] || 0)) l.plays[v] = p; l.seen = [...new Set([...l.seen, ...g.seen])]; l.mem = { ...g.mem, ...l.mem }; l.pace = { ...g.pace, ...l.pace }; l.best = { ...g.best, ...l.best };
-      l.day ??= g.day; l.last ||= g.last; l.goal ||= g.goal; l.met ||= g.met;
+      l.day ??= g.day; l.last ||= g.last; l.goals = [...new Set([...l.goals, ...g.goals])]; l.goal ||= g.goal; l.met ||= g.met;
       d.guest = freshLearn();
     }
   });
@@ -70,9 +70,11 @@ export const watched = (vid: string) => { const s = sessionOf(vid), now = learnO
 /** A video played to its end. */
 export const ended = (vid: string) => { if (learnOf(getDB()).plays[vid] !== 2) learn((l) => { l.plays[vid] = 2; }); count('v_' + vid, true); };
 export const met = () => { if (!learnOf(getDB()).met) learn((l) => { l.met = true; }); };
-export const opened = (course: string) => learn((l) => { l.last = course; l.met = true; });
-/** The one course that Home, Shorts and Lectures show. Everything else stays open under "All". */
-export const focus = (course: string) => learn((l) => { l.goal = course; });
+export const opened = (course: string) => learn((l) => { l.last = course; l.met = true; if (l.goals.includes(course)) l.goal = course; });
+/** The courses that Home, Shorts and Lectures show. Everything else stays open under "All". */
+export const pick = (courses: string[]) => learn((l) => { l.goals = [...new Set(courses)]; if (!l.goals.includes(l.goal)) l.goal = l.goals[0] || ''; });
+/** Puts one chosen course on screen, and adds it if it was not chosen yet. */
+export const focus = (course: string) => learn((l) => { if (!l.goals.includes(course)) l.goals.push(course); l.goal = course; });
 export const told = () => learn((l) => { l.told = true; });
 export const recall = (a: Answer) => { learn((l) => remember(l, a)); count('q_' + a.id, !a.ok); };
 export function finishQuiz(o: { key: string; score: number; total: number; course?: string; lecture?: string; count: boolean; first: boolean }) {

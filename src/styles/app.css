@@ -935,16 +935,26 @@ body:has(.watch[open]) { overflow: hidden; }
 @media (max-width: 350px) { .w-top:has(.seg button:nth-child(3)) .yt-links { display: none; } }
 .hero:active, .tall-t:active, .mix:active { transform: scale(.985); }
 
-/* one course at a time: choosing it, and the switch between "My course" and "All" */
+/* chosen courses: picking them, switching between them, and the switch between "My courses" and "All" */
+.pills { position: relative; display: flex; gap: 8px; margin: 0 -20px; padding: 4px 20px; overflow-x: auto; scrollbar-width: none; }
+.pills::-webkit-scrollbar { display: none; }
+.pills > * { flex: none; max-width: 78vw; white-space: nowrap; }
+.pill { min-height: 44px; padding: 0 16px; overflow: hidden; border: 0; border-radius: 999px; background: var(--card); color: var(--muted); font-weight: 600; text-overflow: ellipsis; }
+.pills .chip span { overflow: hidden; text-overflow: ellipsis; }
+.pill:hover { background: var(--raise); }
+.pill[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.in-course .pills { padding-top: 12px; padding-bottom: 12px; }
+.choose-b { position: sticky; bottom: calc(var(--tabs) + var(--safe)); z-index: 30; display: grid; gap: 10px; margin: 22px -20px 0; padding: 12px 20px; background: linear-gradient(transparent, var(--bg) 18px); }
+.choose-b .pills { padding-top: 12px; }
 .choose p { margin-top: 8px; text-wrap: balance; color: var(--muted); }
 .choose .home-t .ico-b { flex: none; align-self: flex-start; }
 .choose .cts { margin-top: 14px; }
 button.tall-t { width: 100%; border: 0; font: inherit; text-align: left; }
 .tall-t[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 3px; }
-.scope { width: 220px; margin: 16px 0 6px; }
+.scope { width: 232px; margin: 16px 0 6px; }
 .scope a { min-height: 44px; }
 .chead .scope { position: absolute; left: 20px; top: 14px; z-index: 2; margin: 0; background: rgba(0, 0, 0, .72); }
 .chead .scope a:not([aria-current]) { color: #fff; }
 .home .nx .go-i { flex: none; width: 44px; height: 44px; background: var(--hb); color: var(--h); }
 .links small { min-width: 0; padding-left: 12px; overflow: hidden; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
-@media (min-width: 900px) { .scope { margin: 22px auto 6px; } .choose .cts { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
+@media (min-width: 900px) { .pills > * { max-width: 340px; } .in-course .pills { grid-column: 1 / -1; margin: 0; padding: 4px 0; } .in-course main.wrap:has(> .pills) { row-gap: 14px; } .home .pills { margin: 0; padding: 4px 0; } .choose-b { bottom: 0; grid-template-columns: minmax(0, 1fr) 220px; align-items: center; margin: 22px 0 0; padding: 18px 0; } .choose-b .pills { margin: 0; padding: 4px 0; } .scope { margin: 22px auto 6px; } .choose .cts { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }

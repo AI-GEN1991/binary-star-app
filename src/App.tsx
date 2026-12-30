@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { COURSES, courseById, sessionOf } from './data/content';
 import { touch } from './lib/actions';
-import { progress } from './lib/learn';
+import { current, progress } from './lib/learn';
 import { back as closeTo, forgetKept, go, keep, parse, usePath } from './lib/router';
 import { useDB, learnOf, meOf } from './lib/store';
 import { Catalogue } from './lectures/Catalogue';
@@ -23,9 +23,9 @@ import { JoinSheet, PlanSheet } from './ui/Offers';
 import { Place, Shell } from './ui/Shell';
 
 const Admin = lazy(() => import('./admin/Admin'));
-const TITLES: Record<string, string> = { '': 'Home', choose: 'Choose your course', reels: 'Shorts', lectures: 'Lectures', course: 'Lectures', you: 'You', contact: 'Contact us', privacy: 'Privacy', posts: 'From our posts', admin: 'Admin' };
+const TITLES: Record<string, string> = { '': 'Home', choose: 'Choose your courses', reels: 'Shorts', lectures: 'Lectures', course: 'Lectures', you: 'You', contact: 'Contact us', privacy: 'Privacy', posts: 'From our posts', admin: 'Admin' };
 
-/* Addresses: / (the chosen course) · /choose · /you · /reels and /lectures (the chosen course; ?all=1 or a search shows everything) · /course/<id> · /contact · /privacy · /posts (the videos behind the posters) · /admin/<view> (the dashboard; one Google account only)
+/* Addresses: / (the chosen courses) · /choose · /you · /reels and /lectures (the chosen courses; ?all=1 or a search shows everything) · /course/<id> · /contact · /privacy · /posts (the videos behind the posters) · /admin/<view> (the dashboard; one Google account only)
    /course/<id>/<video> and /reels/<series> play on the full screen, on top of the page you were on, so Back and Close return to it. */
 export default function App() {
   const path = usePath(), db = useDB(), me = meOf(db), { parts } = parse(path);
@@ -44,7 +44,7 @@ export default function App() {
   useEffect(() => { forgetKept(); spots.current = {}; if (me) touch(); }, [me?.uid]);   // eslint-disable-line
 
   // every page keeps its own scroll position; a course always starts at the top
-  const mine = page === 'lectures' && !base.query.toString() ? courseById(learnOf(db).goal) : undefined;
+  const mine = page === 'lectures' && !base.query.toString() ? current(learnOf(db)) : undefined;
   const screen = page === 'course' || page === 'admin' ? '' : '/' + page + (base.query.get('all') ? '?all' : ''), shown = useRef(screen), key = page === 'course' ? base.parts[1] : screen;
   useEffect(() => { const f = () => { if (!document.body.classList.contains('viewing')) spots.current[shown.current] = scrollY; }; addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
   useLayoutEffect(() => { shown.current = screen; window.scrollTo({ top: (screen && spots.current[screen]) || 0, behavior: 'instant' }); }, [screen, key]);

@@ -1,6 +1,6 @@
 import { PAID_PRACTICE } from '../config';
-import { courseById } from '../data/content';
 import { deleteMe, leave } from '../lib/actions';
+import { chosen } from '../lib/learn';
 import { go } from '../lib/router';
 import { User } from '../lib/store';
 import { useHue } from '../lib/theme';
@@ -21,7 +21,7 @@ export function You({ me }: { me: User }) {
       <Board me={me} />
       <div className="you-sub"><Subscribe big /></div>
       <div className="links">
-        {!mentor && <button type="button" onClick={() => go('/choose')}>{Icon.lectures}My course<small>{courseById(me.learn.goal)?.title || 'Choose'}</small></button>}
+        {!mentor && <button type="button" onClick={() => go('/choose')}>{Icon.lectures}My courses<small>{chosen(me.learn).map((c) => c.title).join(', ') || 'Choose'}</small></button>}
         <button type="button" onClick={app.pickColour}>{Icon.colour}Colour<small>{hue[1]}</small></button>
         {PAID_PRACTICE && !mentor && <button type="button" onClick={app.askPlan}>Full practice<small>{me.plan ? 'Open' : me.asked ? 'Asked' : 'See what’s inside'}</small></button>}
         <ShareSwitch me={me} />

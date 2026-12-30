@@ -11,7 +11,8 @@ export type Learn = {
   pace: Record<string, number[]>;              // course -> last three lecture-quiz scores
   day: [number, number] | null;                // [day, lectures finished that day]
   last: string;                                // course opened last
-  goal: string;                                // the one course this person chose to focus on; empty until chosen
+  goals: string[];                             // the courses this person chose; empty until chosen
+  goal: string;                                // the one of them on screen now
   met: boolean;                                // has opened a course or Reels before
   share?: boolean;                             // anonymous counts: yes or no; empty until asked
   sent?: Record<string, 1 | 2>;                // what was already counted, so nothing counts twice
@@ -33,16 +34,18 @@ export type DB = {
 };
 
 const KEY = 'bs-app';
-export const freshLearn = (): Learn => ({ trail: {}, seen: [], plays: {}, best: {}, mem: {}, pace: {}, day: null, last: '', goal: '', met: false, told: false });
+export const freshLearn = (): Learn => ({ trail: {}, seen: [], plays: {}, best: {}, mem: {}, pace: {}, day: null, last: '', goals: [], goal: '', met: false, told: false });
 export const emptyDB = (): DB => ({ v: 1, me: null, users: {}, guest: freshLearn(), comments: [], messages: [], results: [], nicks: {}, blocked: [], read: {} });
+/** Fills in what older versions did not save. For a while only one course could be chosen. */
+export const upgrade = (l?: Partial<Learn>): Learn => ({ ...freshLearn(), ...l, goals: l?.goals || (l?.goal ? [l.goal] : []) });
 
 function load(): DB {
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (d && d.v === 1) {
       for (const u of Object.values(d.users || {}) as { role: string; name: string }[]) if (u.role === 'teacher') { u.role = 'mentor'; if (u.name === 'Teacher') u.name = 'Mentor'; }   // the word older versions saved
-      for (const u of Object.values(d.users || {}) as User[]) u.learn = { ...freshLearn(), ...u.learn };
-      d.guest = { ...freshLearn(), ...d.guest };
+      for (const u of Object.values(d.users || {}) as User[]) u.learn = upgrade(u.learn);
+      d.guest = upgrade(d.guest);
       if (d.users?.[d.me]?.role === 'mentor') d.me = null;                     // from when the mentor had a profile without a password
       return { ...emptyDB(), ...d };
     }

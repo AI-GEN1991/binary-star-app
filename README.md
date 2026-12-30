@@ -10,7 +10,7 @@ Everything a person does is saved in their own browser. The only thing that can 
 - **Unlock** opens everything, for free.
 - **Subscribe** is the YouTube channel: the button opens YouTube's own "Subscribe to this channel?". It never opens anything in the app, because YouTube does not allow rewards for subscribing. Once tapped, the button is gone on that device (`yt` in the saved record).
 - **Likes and comments from YouTube** are read once an hour by `youtube.py` on the mentor's computer and published as `youtube.json` on the `youtube` branch (replaced each time, no history). The app shows them as YouTube's, next to its own, and hides them after 30 days without an update.
-- **One course at a time.** After typing a name, a learner picks one course (`src/pages/Choose.tsx`). Home, Shorts and Lectures then show only that course; "All" shows the rest, and nothing is locked. A finished course asks for the next one.
+- **Chosen courses.** After typing a name, a learner picks one or more courses (`src/pages/Choose.tsx`). Home, Shorts and Lectures then show only those; with several, a row of buttons switches between them. "All" shows the rest, and nothing is locked. When all are finished, the app asks what comes next.
 - **Every video plays on the full screen** (`src/ui/Clip.tsx`), on top of the page it was opened from. The address changes with it, so the phone's Back button closes it. Nothing is drawn over YouTube's player.
 - **Lectures and Shorts work the same way** (`src/ui/feed.ts`): swipe or tap the arrow for the next one. A lecture is followed by a card with its quiz and worksheet.
 - The rules are in `src/lib/access.ts`. The Instagram link is in `src/config.ts`.

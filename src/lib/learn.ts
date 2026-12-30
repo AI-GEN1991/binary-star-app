@@ -29,6 +29,11 @@ export function progress(c: Course, l: Learn): Progress {
 export type Map_ = Record<string, Progress>;
 export const progressMap = (l: Learn): Map_ => Object.fromEntries(COURSES.map((c) => [c.id, progress(c, l)]));
 
+/** The courses this person chose, in that order. */
+export const chosen = (l: Learn): Course[] => l.goals.flatMap((id) => courseById(id) || []);
+/** The chosen course on screen. With `m`, only one that still has a next step. */
+export function current(l: Learn, m?: Map_): Course | undefined { const cs = chosen(l).filter((c) => !m || m[c.id].next); return cs.find((c) => c.id === l.goal) || cs[0]; }
+
 export const resume = (l: Learn, m: Map_) => [courseById(l.last), ...COURSES].find((c) => c && m[c.id].done && m[c.id].next) || null;
 /** Courses under way first, then the next new ones. */
 export function upNext(l: Learn, m: Map_) {

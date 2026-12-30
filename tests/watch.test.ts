@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { COURSES, isReel, reelOf, versions } from '../src/data/content';
-import { reelGroups } from '../src/lib/learn';
-import { freshLearn } from '../src/lib/store';
+import { chosen, current, progressMap, reelGroups } from '../src/lib/learn';
+import { freshLearn, upgrade } from '../src/lib/store';
 import { nextIn, partOf, watchPath } from '../src/lectures/Watch';
 import { plan } from '../src/lectures/Reels';
 import { readView, viewPath } from '../src/lectures/Catalogue';
@@ -28,7 +28,7 @@ describe('the full-screen player', () => {
   it('opens a lesson for every post', () => POSTS.forEach(([, id]) => expect(lessonOf(id)).toMatch(/^\/course\//)));
   it('keeps a search in the address', () => { const v = readView(new URLSearchParams('q=pca&subject=maths')); expect(viewPath(v)).toBe('/lectures?q=pca&subject=maths'); expect(viewPath(readView(new URLSearchParams()))).toBe('/lectures'); });
 });
-describe('one course at a time', () => {
+describe('chosen courses', () => {
   it('shows only the Shorts of the chosen course', () => {
     for (const c of COURSES) {
       const g = reelGroups(freshLearn(), [c]), ids = new Set(c.parts.flatMap((p) => p.ids).flatMap((v) => reelOf(v) || []));
@@ -36,5 +36,11 @@ describe('one course at a time', () => {
       g.forEach((x) => x.subs.forEach((s) => expect(c.parts.some((p) => p.id === s.id)).toBe(true)));
     }
   });
-  it('starts without a course', () => { expect(freshLearn().goal).toBe(''); });
+  it('starts without a course, and keeps the one an older version saved', () => { expect(freshLearn().goals).toEqual([]); expect(upgrade({ goal: 'first-steps' }).goals).toEqual(['first-steps']); expect(upgrade(undefined).goals).toEqual([]); });
+  it('keeps to the chosen courses, and moves on when one is finished', () => {
+    const [a, b] = COURSES, l = { ...freshLearn(), goals: [a.id, 'gone', b.id], goal: a.id };
+    expect(chosen(l)).toEqual([a, b]); expect(current(l, progressMap(l))).toBe(a);
+    a.ids.forEach((v) => { l.trail[v] = 1; }); expect(current(l)).toBe(a); expect(current(l, progressMap(l))).toBe(b);
+    b.ids.forEach((v) => { l.trail[v] = 1; }); expect(current(l, progressMap(l))).toBeUndefined(); expect(current(freshLearn())).toBeUndefined();
+  });
 });
