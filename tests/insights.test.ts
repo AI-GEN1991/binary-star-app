@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { commitBody, DOCS, plus, Sent } from '../src/lib/insights';
-import { ALL_IDS, csv, days, missing, MIN, questions, stops, tips, Totals, videos } from '../src/mentor/report';
+import { axis } from '../src/admin/Charts';
+import { isAdmin } from '../src/admin/lock';
+import { CLASSES, draft, GROUPS, isQuiet, lastSeen, perDay, perWeek, Raw, sheetsOf, studentsCsv, studentsOf, ticks, whenDone } from '../src/admin/people';
+import { ALL_IDS, courses, csv, days, journey, lengths, missing, MIN, overall, questions, stops, tips, Totals, videos } from '../src/admin/report';
+import { mentorEmail } from '../src/config';
 import { COURSES, question } from '../src/data/content';
 import { allowed, MENTOR } from '../scripts/rules.mjs';
 
@@ -46,7 +50,7 @@ describe('report', () => {
   it('shows nothing below the smallest count', () => {
     const t = zero();
     t['v_' + ids[0]] = { a: MIN - 1, b: 1 }; t.q_maths1 = { a: MIN - 1, b: MIN - 1 }; t.t_1 = { a: 5, b: 4 };
-    expect([videos(t), questions(t), stops(t), days(t), tips(t)]).toEqual([[], [], [], [], []]);
+    expect([videos(t), questions(t), stops(t), days(t), tips(t), courses(t), lengths(t)]).toEqual([[], [], [], [], [], [], []]); expect(overall(t)).toEqual({ finish: null, right: null }); expect(journey(t, c).every((x) => x.start === null && x.finish === null && x.right === null)).toBe(true);
     expect(csv(t).split('\r\n')).toHaveLength(1);
   });
   it('finds the weak video, question and stop', () => {
@@ -55,7 +59,41 @@ describe('report', () => {
     expect(videos(t).map((r) => r.pct)).toEqual([21, 90, 90]);
     expect(questions(t).map((r) => [r.id, r.pct])).toEqual([['maths1', 65], ['maths2', 10]]);
     expect(stops(t)[0].pct).toBeGreaterThanOrEqual(74);
-    expect(days(t).map((d) => d.pct)).toEqual([0, 0, 50, 0, 0, 0, 100]);
+    expect(days(t).map((d) => [d.n, d.m])).toEqual([[0, 0], [0, 0], [10, 10], [0, 0], [0, 0], [0, 0], [30, 10]]);
     expect(tips(t)).toHaveLength(3);
   });
+});
+describe('course by course', () => {
+  it('adds up a course and follows its sessions', () => {
+    const c = COURSES.find((x) => x.id === 'first-steps')!, ids = c.parts.flatMap((p) => p.ids), t: Totals = { ['v_' + ids[0]]: { a: 40, b: 30 }, ['v_' + ids[1]]: { a: 20, b: 10 }, ['v_' + ids[2]]: { a: 4, b: 4 } }, j = journey(t, c);
+    expect(j.slice(0, 3).map((x) => [x.start, x.finish, x.lost])).toEqual([[100, 75, 50], [50, 50, 80], [null, null, 0]]);
+    expect(courses(t).find((x) => x.c === c)!.finish).toEqual({ pct: 69, n: 64 }); expect(overall(t).finish!.pct).toBe(69); expect(overall(t, 'maths').finish).toBeNull();
+    expect(lengths(t)).toEqual([{ name: 'Shorts', pct: 69, n: 64 }]);
+  });
+});
+describe('who may open the dashboard', () => {
+  it('only the one account, with a checked address', () => {
+    expect(isAdmin({ email: mentorEmail(), emailVerified: true })).toBe(true); expect(isAdmin({ email: mentorEmail().toUpperCase(), emailVerified: true })).toBe(true);
+    for (const u of [{ email: mentorEmail(), emailVerified: false }, { email: 'x' + mentorEmail(), emailVerified: true }, { email: 'someone@example.com', emailVerified: true }, { email: '', emailVerified: true }, { email: null, emailVerified: true }]) expect(isAdmin(u)).toBe(false);
+  });
+});
+describe('website students', () => {
+  const now = new Date(2027, 0, 13, 15).getTime(), day = (n: number, h = 10) => new Date(2027, 0, 13 - n, h).getTime(), [a, b] = CLASSES[0].sheets.map((s) => s[0]);
+  const raw = (id: string, v: Record<string, unknown>): Raw => ({ id, made: day(30), v });
+  const S = studentsOf([raw('one', { name: '=1+1, "x"', email: 'a@example.com', lastSeen: day(0), created: day(2), done: { [a]: day(0), [b]: day(9, 20), old: day(1) }, reacts: { v_x: 1, channel: 1 } }), raw('two', { lastSeen: day(20), created: day(25), done: { [a]: day(21) } }), raw('three', {})], now);
+  it('reads each student and the week', () => {
+    expect(S.map((s) => [s.uid, s.n, s.week, s.before, s.likes])).toEqual([['one', 2, 1, 1, 1], ['two', 1, 0, 0, 0], ['three', 0, 0, 0, 0]]); expect(S[2].name).toBe('No name');
+    expect(S.map((s) => isQuiet(s, now))).toEqual([false, true, false]); expect(S.filter(GROUPS.none[1])).toHaveLength(1);
+  });
+  it('puts every moment in one day, week and time of day', () => {
+    const at = ticks(S), sum = (l: number[]) => l.reduce((x, n) => x + n, 0);
+    expect(sum(perDay(at, 30, now).map((d) => d.n))).toBe(3); expect(perDay(at, 7, now).map((d) => d.n)).toEqual([0, 0, 0, 0, 0, 0, 1]); expect(perWeek(at, 4, now).map((d) => d.n)).toEqual([1, 0, 1, 1]);
+    expect(lastSeen(S, now).map((x) => x.n)).toEqual([1, 0, 1, 0, 1]); expect(sum(whenDone(S).flat())).toBe(3); expect(whenDone(S)[0][2]).toBe(1);
+    expect(sheetsOf(S, CLASSES[0]).rows.slice(0, 3).map((x) => x.n)).toEqual([2, 1, 0]);
+  });
+  it('writes a safe CSV and email draft', () => {
+    expect(studentsCsv(S).split('\r\n')[1].startsWith('"\'=1+1, ""x"""')).toBe(true);
+    expect(draft(S[0])).toMatch(/^mailto:a%40example\.com\?subject=.*&body=/);
+  });
+  it('keeps the axis round', () => { expect(axis(0).top).toBe(1); expect(axis(7)).toEqual({ top: 8, lines: [2, 4, 6, 8] }); expect(axis(100)).toEqual({ top: 100, lines: [25, 50, 75, 100] }); });
 });

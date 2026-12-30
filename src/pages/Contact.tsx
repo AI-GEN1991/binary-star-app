@@ -13,7 +13,7 @@ export function Contact({ me }: { me: User }) {
     e.preventDefault();
     if (text.trim().length < 3) { setNote('Please write a little more.'); setSay({ ...say, m: 'wow' }); return; }
     if (!addMessage(topic, text.trim())) { setNote('That did not save. Please try again, or use the email link below.'); setSay({ t: 'Oh no, my wings got tangled.', m: 'sad' }); return; }
-    setNote(''); setSent(true); setSay({ t: 'Message received. You are awesome!', m: 'fire' });
+    setNote(''); setSent(true); setSay({ t: 'One more tap to send it.', m: 'fire' });
   }
   return (
     <main id="main" tabIndex={-1} className="wrap contact">
@@ -22,7 +22,7 @@ export function Contact({ me }: { me: User }) {
         <div className="contact-hero"><Ember size="lg" mood={say.m} /><p className="px-bubble">{say.t}</p></div>
         <h1 className="contact-title">Contact us</h1>
         {sent ? (
-          <div className="contact-done"><p className="contact-done-t">Thanks! Your message is on the class dashboard.</p><p className="contact-done-s">Want it in {MENTOR}’s inbox too? Send it by email.</p>
+          <div className="contact-done"><p className="contact-done-t">Your message is ready.</p><p className="contact-done-s">Email it, so {MENTOR} gets it.</p>
             <div className="contact-done-b"><a className="btn btn-solid" href={mailto(`${topic} from ${me.name}`, text)}>Email it</a><button type="button" className="btn" onClick={() => { setSent(false); setText(''); setSay({ t: 'What else is on your mind?', m: 'idle' }); }}>Write another</button></div></div>
         ) : (
           <form onSubmit={send} noValidate>

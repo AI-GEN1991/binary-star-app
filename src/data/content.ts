@@ -87,12 +87,3 @@ export function question(id: string): Question | null {
   const m = /^([a-z]+)(\d+)$/.exec(id), x = m && TOPICS[m[1]]?.[+m[2] - 1];
   return x ? { id, text: x[0], options: x.slice(1, 5), why: x[5] } : null;
 }
-
-/* ---------- the class dashboard: one class per subject, one worksheet per session ---------- */
-export type ClassSheet = { id: string; no: string; title: string; module: number; videos: Video[] };
-export type ClassCourse = { key: string; name: string; modules: string[]; sheets: ClassSheet[] };
-export const CLASS_COURSES: ClassCourse[] = CATS.map((cat) => {
-  const list = COURSES.filter((c) => c.cat === cat.id), sheets = new Map<string, ClassSheet>();
-  list.forEach((c, i) => c.parts.flatMap((p) => p.ids).forEach((id) => { if (!sheets.has(id)) sheets.set(id, { id, no: String(sheets.size + 1), title: lecture(id).title, module: i + 1, videos: versions(id) }); }));
-  return { key: cat.id, name: cat.title, modules: list.map((c) => c.title), sheets: [...sheets.values()] };
-});

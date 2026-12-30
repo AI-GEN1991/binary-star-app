@@ -1,12 +1,8 @@
 export const MENTOR = 'Ashwini';
-/* The address for email drafts on the Contact page, stored backwards so scrapers do not find it as plain text.
+/* The address for email drafts on the Contact page, and the only account that may open the dashboard (#/admin). It is stored backwards so scrapers do not find it as plain text.
    It must be put together while the app runs: the build tool would join two plain strings into one. */
 const BACKWARDS = 'moc.liamg@19ruhtamhsa';
 export const mentorEmail = () => Array.from(BACKWARDS).reverse().join('');
-
-/* The mentor's way in. Profiles have no password, so the published app leaves it out: only `npm run dev` has it.
-   Turn it on for everyone only after real sign-in is added. */
-export const MENTOR_ENTRY = import.meta.env.DEV;
 
 /* Links shown in the app. Leave one empty to hide it. YouTube is on the You page, in the Subscribe buttons and on the page of our posts; Instagram is in the footer. */
 export const YOUTUBE_URL = 'https://www.youtube.com/@91_ashu';

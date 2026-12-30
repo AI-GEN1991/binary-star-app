@@ -20,11 +20,10 @@ import { Gate } from './ui/Gate';
 import { JoinSheet, PlanSheet } from './ui/Offers';
 import { Place, Shell } from './ui/Shell';
 
-const Dashboard = lazy(() => import('./dash/Dashboard'));
-const Insights = lazy(() => import('./mentor/Insights'));
-const TITLES: Record<string, string> = { '': 'Home', reels: 'Shorts', lectures: 'Lectures', course: 'Lectures', you: 'You', contact: 'Contact us', privacy: 'Privacy', posts: 'From our posts', class: 'Class dashboard', insights: 'Lesson insights' };
+const Admin = lazy(() => import('./admin/Admin'));
+const TITLES: Record<string, string> = { '': 'Home', reels: 'Shorts', lectures: 'Lectures', course: 'Lectures', you: 'You', contact: 'Contact us', privacy: 'Privacy', posts: 'From our posts', admin: 'Admin' };
 
-/* Addresses: / · /you · /reels (all Shorts) · /lectures?… · /course/<id> · /contact · /privacy · /posts (the videos behind the posters) · /insights (the mentor's totals) · /class/<course>/<view>
+/* Addresses: / · /you · /reels (all Shorts) · /lectures?… · /course/<id> · /contact · /privacy · /posts (the videos behind the posters) · /admin/<view> (the dashboard; one Google account only)
    /course/<id>/<video> and /reels/<series> play on the full screen, on top of the page you were on, so Back and Close return to it. */
 export default function App() {
   const path = usePath(), db = useDB(), me = meOf(db), { parts } = parse(path);
@@ -43,30 +42,29 @@ export default function App() {
   useEffect(() => { forgetKept(); spots.current = {}; if (me) touch(); }, [me?.uid]);   // eslint-disable-line
 
   // every page keeps its own scroll position; a course always starts at the top
-  const screen = page === 'course' || page === 'class' ? '' : '/' + page, shown = useRef(screen), key = page === 'course' ? base.parts[1] : screen;
+  const screen = page === 'course' || page === 'admin' ? '' : '/' + page, shown = useRef(screen), key = page === 'course' ? base.parts[1] : screen;
   useEffect(() => { const f = () => { if (!document.body.classList.contains('viewing')) spots.current[shown.current] = scrollY; }; addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
   useLayoutEffect(() => { shown.current = screen; window.scrollTo({ top: (screen && spots.current[screen]) || 0, behavior: 'instant' }); }, [screen, key]);
   useEffect(() => { if (page === 'lectures') keep('lec-list', under.current); });
 
   const browse = page === 'lectures' || page === 'course' && !courseById(base.parts[1]), course = page === 'course' ? courseById(base.parts[1]) : undefined;
-  const dash = page === 'class';
+  const dash = page === 'admin';
   useLayoutEffect(() => {
     document.body.className = [!dash && 'has-tabs', browse && 'browse', course && 'in-course'].filter(Boolean).join(' ');
     document.title = (course ? course.title : TITLES[page] || 'Home') + ' | Binary Star';
   }, [dash, browse, course, page]);
   // worksheets used to have their own pages; now each one is part of its session
-  useEffect(() => { if (page === 'worksheets' || page === 'view') go('/lectures', true); }, [page]);
+  useEffect(() => { if (page === 'worksheets' || page === 'view') go('/lectures', true); else if (page === 'insights' || page === 'class') go('/admin', true); }, [page]);
 
   // Lectures, Shorts and Privacy open without a profile; everything else belongs to someone
-  const free = ['reels', 'lectures', 'course', 'privacy', 'posts', 'insights'].includes(page), gate = !me && (!free || asking);
-  const at: Place = page === 'reels' ? 'shorts' : page === 'lectures' || page === 'course' ? 'lectures' : ['you', 'contact', 'privacy', 'insights'].includes(page) ? 'you' : 'home';
+  const free = ['reels', 'lectures', 'course', 'privacy', 'posts', 'admin'].includes(page), gate = !me && (!free || asking);
+  const at: Place = page === 'reels' ? 'shorts' : page === 'lectures' || page === 'course' ? 'lectures' : ['you', 'contact', 'privacy'].includes(page) ? 'you' : 'home';
   let body;
   if (course) body = <CourseView key={course.id} course={course} />;
   else if (browse) body = <Catalogue query={base.query} />;
   else if (page === 'reels') body = <Shorts />;
   else if (page === 'privacy') body = <Privacy />;
   else if (page === 'posts') body = <Posts />;
-  else if (page === 'insights') body = <Suspense fallback={null}><Insights /></Suspense>;
   else if (!me) body = null;
   else if (page === 'you') body = <You key={me.uid} me={me} />;
   else if (page === 'contact') body = <Contact me={me} />;
@@ -75,7 +73,7 @@ export default function App() {
   return (
     <AppContext value={tools}>
       {gate && <Gate onDone={() => setAsking(false)} onClose={free ? () => setAsking(false) : undefined} />}
-      {dash && me ? <Suspense fallback={null}><Dashboard me={me} parts={base.parts.slice(1)} /></Suspense> : !(gate && !free) && <Shell at={at} inert={gate}>{body}</Shell>}
+      {dash ? <Suspense fallback={null}><Admin parts={base.parts.slice(1)} /></Suspense> : !(gate && !free) && <Shell at={at} inert={gate}>{body}</Shell>}
       {playing && !gate && <Watch key={playing.id} course={playing} vid={parts[2]} onClose={back} />}
       {over && !playing && !gate && <Reels key={parts[1]} want={parts[1]} onClose={back} />}
       {offer && !gate && (offer.kind === 'join' ? <JoinSheet then={offer.then} onClose={() => setOffer(null)} /> : <PlanSheet onClose={() => setOffer(null)} />)}

@@ -27,10 +27,6 @@ export function addProfile(name: string, email: string, role: Role = 'student') 
   const ok = update((d) => { d.users[uid] = { uid, name: name.trim().slice(0, 60), email: email.trim().slice(0, 120), role, created: Date.now(), seen: Date.now(), done: {}, reacts: {}, learn: freshLearn() }; });
   return ok && enter(uid);
 }
-export function openMentor() {
-  const t = Object.values(getDB().users).find((u) => u.role === 'mentor');
-  return t ? enter(t.uid) : addProfile('Mentor', '', 'mentor');
-}
 export const leave = () => update((d) => { d.me = null; });
 export function forget(d: DB, uid: string) {
   delete d.users[uid]; delete d.nicks[uid];
@@ -87,13 +83,12 @@ export function finishQuiz(o: { key: string; score: number; total: number; cours
     if (o.lecture) l.trail[o.lecture] = 1;
   });
 }
-/** First answers for the mentor's dashboard. The same id adds to one result (Reels add one by one). */
+/** First answers, kept on this device. The same id adds to one result (Reels add one by one). */
 export const saveResult = (id: string, quiz: string, answers: Answer[]) => update((d) => {
   if (!d.me) return;
   const r = d.results.find((x) => x.id === id);
   if (r) { r.answers.push(...answers); r.at = Date.now(); } else d.results.push({ id, uid: d.me, quiz, answers, at: Date.now() });
 });
 
-/* ---------- Full practice: a student asks, the mentor opens it ---------- */
+/* ---------- Full practice: a student asks ---------- */
 export const askPlan = () => update((d) => { const u = meOf(d); if (u) u.asked = Date.now(); });
-export const setPlan = (uid: string, on: boolean) => update((d) => { const u = d.users[uid]; if (!u) return; if (on) u.plan = Date.now(); else delete u.plan; delete u.asked; });

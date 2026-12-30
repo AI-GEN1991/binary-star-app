@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { CHANNEL_VIDEOS, CLASS_COURSES, COURSES, isReel, question, questionsOf, readOf, reelOf, sessionOf, versions } from '../src/data/content';
+import { CHANNEL_VIDEOS, COURSES, isReel, question, questionsOf, readOf, reelOf, sessionOf, versions } from '../src/data/content';
 import { due, pace, progress, progressMap, reelGroups, remember, sessionStatus, shorter, upNext, videoStatus } from '../src/lib/learn';
 import { FREE_SESSIONS, half, partPractice, practice } from '../src/lib/access';
 import { freeNicks, NICK_A, NICK_B, ranking } from '../src/lib/board';
 import { emptyDB, freshLearn, User } from '../src/lib/store';
 import { monday } from '../src/lib/util';
-import { axis, classOf, courseByKey, csvText, draft } from '../src/dash/data';
-import { buildSample } from '../src/dash/sample';
 import { pickQuestions } from '../src/lectures/Quiz';
 import type { Page } from '../src/lectures/Worksheet';
 import sheets from '../src/data/sheets.json';
@@ -61,7 +59,6 @@ describe('worksheets', () => {
       expect(p.q, p.t).toHaveLength(3); p.q.forEach(([q, a]) => { expect(q, p.t).toMatch(/[?.:”…]$/); expect(q.length, q).toBeLessThan(135); expect(a.length, q).toBeGreaterThan(0); expect(a.length, q).toBeLessThan(95); });
     }
   });
-  it('shows up on the dashboard once, with its session', () => CLASS_COURSES.forEach((c) => { expect(new Set(c.sheets.map((s) => s.id)).size).toBe(c.sheets.length); c.sheets.forEach((s) => expect(all[s.id], s.title).toBeTruthy()); }));
 });
 describe('watched status', () => {
   const all = [...new Set(COURSES.flatMap((c) => c.ids))], two = all.find((v) => !isReel(v) && reelOf(v))!, lone = all.find((v) => versions(v).length === 1)!;
@@ -137,15 +134,4 @@ describe('leaderboard', () => {
     expect(ranking(d, 'all')[0].nick).toBe('Lucky Lynx');
     expect(Object.keys(ranking(d, 'all')[0]).some((k) => /name|email/.test(k))).toBe(false);
   });
-});
-describe('dashboard', () => {
-  const d = emptyDB(); buildSample(d);
-  it('shows the sample class in every subject', () => { CLASS_COURSES.forEach((c) => expect(classOf(d, c).students).toHaveLength(24)); expect(classOf(d, CLASS_COURSES[1]).students.some((s) => s.n > 0)).toBe(true); expect(new Set(Object.values(d.nicks)).size).toBe(Object.keys(d.nicks).length); });
-  it('writes a safe CSV and email draft', () => {
-    const x = emptyDB(); x.users = { a: { ...user('a'), name: '=1+1, "x"', email: 'a@example.com' } };
-    const c = classOf(x, courseByKey());
-    expect(csvText(c).split('\n')[1].startsWith('"\'=1+1, ""x"""')).toBe(true);
-    expect(draft(c.students[0], c, 'nudge')).toMatch(/^mailto:a%40example\.com\?subject=.*&body=/);
-  });
-  it('keeps the axis round', () => { expect(axis(0).top).toBe(1); expect(axis(7)).toEqual({ top: 8, lines: [2, 4, 6, 8] }); });
 });

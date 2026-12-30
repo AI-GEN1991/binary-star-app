@@ -18,7 +18,7 @@ export function Privacy() {
           <li>Your <strong>comments, messages, nickname and colour</strong>.</li>
         </ul>
         <h2>Who can see it</h2>
-        <p>Anyone who uses this browser: profiles have no password. The mentor’s dashboard shows names, progress, quiz answers and messages. The leaderboard shows nicknames and scores only.</p>
+        <p>Anyone who uses this browser: profiles have no password. {MENTOR} cannot see what is stored here. The leaderboard shows nicknames and scores only.</p>
         {COUNTING && <>
           <h2>Anonymous counts, only if you say yes</h2>
           <p>They show {MENTOR}, who runs this app, which lessons need work. The app adds 1 to a total when you:</p>

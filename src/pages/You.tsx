@@ -20,7 +20,6 @@ export function You({ me }: { me: User }) {
       <Board me={me} />
       <div className="you-sub"><Subscribe big /></div>
       <div className="links">
-        {mentor && <a href="#/class">Class dashboard</a>}
         <button type="button" onClick={app.pickColour}>{Icon.colour}Colour<small>{hue[1]}</small></button>
         {PAID_PRACTICE && !mentor && <button type="button" onClick={app.askPlan}>Full practice<small>{me.plan ? 'Open' : me.asked ? 'Asked' : 'See what’s inside'}</small></button>}
         <ShareSwitch me={me} />
