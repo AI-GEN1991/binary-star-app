@@ -18,7 +18,3 @@ export function Like({ vid, onSaved }: { vid: string; onSaved?: (on: boolean) =>
   const { on, ref, toggle } = useToggle('v_' + vid, onSaved);
   return <button ref={ref} type="button" className="yt-like" aria-pressed={on} onClick={() => toggle()}>{Icon.heart}<span className="t">{on ? 'Liked' : 'Like'}</span></button>;
 }
-export function Subscribe({ onSaved }: { onSaved?: (on: boolean) => void }) {
-  const { on, ref, toggle } = useToggle('channel', onSaved);
-  return <button ref={ref} type="button" className="yt-sub" aria-pressed={on} title="Free membership of this app (separate from YouTube)" onClick={() => toggle()}>{Icon.tick}<span className="t">{on ? 'Subscribed' : 'Subscribe'}</span></button>;
-}

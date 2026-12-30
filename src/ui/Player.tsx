@@ -7,7 +7,8 @@ import { useApp } from './app-context';
 import { Comments } from './Comments';
 import { Ember, Mood } from './Ember';
 import { Icon } from './icons';
-import { Like, Subscribe } from './Reactions';
+import { Like } from './Reactions';
+import { Subscribe } from './Social';
 import { Seen } from './Seen';
 import { ENDED, PLAYING, YouTube } from './YouTube';
 
@@ -41,7 +42,7 @@ export function Player({ videos, autoplay, showTitle, line, say, onStart, onEnd,
         {seen(v.id) && <Seen />}
         <span className="yt-links">
           <Like vid={v.id} onSaved={(on) => on && say('Thank you!', 'fire')} />
-          <Subscribe onSaved={(on) => on && say('Welcome to the crew!', 'fire')} />
+          <Subscribe />
           <button type="button" className="yt-comment" aria-expanded={talk} onClick={() => (meOf(db) ? setTalk(!talk) : app.askProfile())}>{Icon.talk}<span className="t">Comment</span><span className="n">{count || ''}</span></button>
           <button type="button" className="yt-full" title="Full screen" aria-label="Full screen" onClick={() => frame.current?.requestFullscreen?.()}>{Icon.full}<span className="t">Full screen</span></button>
         </span>

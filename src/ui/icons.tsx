@@ -15,7 +15,6 @@ export const Icon = {
   filter: line(<path d="M4 7h16M7 12h10M10 17h4" {...stroke} />),
   talk: line(<path d="M4 5h16v11H9l-4 4v-4H4z" {...stroke} />),
   full: line(<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" {...stroke} />),
-  tick: <svg className="ic-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12.500l5 5L19.500 7" /></svg>,
   heart: <svg className="ic-heart" viewBox="0 0 7 6" shapeRendering="crispEdges" aria-hidden="true"><path className="h-fill" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z" /><path className="h-line" d="M1 0h2v1H1zM4 0h2v1H4zM0 1h1v2H0zM6 1h1v2H6zM3 1h1v1H3zM1 3h1v1H1zM5 3h1v1H5zM2 4h1v1H2zM4 4h1v1H4zM3 5h1v1H3z" /></svg>,
   lock: <svg className="lock" viewBox="0 0 9 10" width="18" height="20" shapeRendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 1h1V0h3v1h1v3h1v6H1V4h1zM3 1v3h3V1zM4 6v2h1V6z" /></svg>,
   brand: <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="13" r="5.200" /><circle cx="21.500" cy="20.500" r="3.400" opacity=".75" /></svg>

@@ -346,7 +346,6 @@ body:not(.browse) .find .search { display: none; }
 .toll .gate-err, .gate-err { color: var(--accent-2) !important; }
 .gate-err:empty { display: none !important; }
 .toll .yt-links { display: block; margin-top: 16px; }
-.toll .yt-sub { width: 100%; min-height: 52px; font-size: 1.05rem; }
 .toll.nudge { animation: shake .4s ease; }
 @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
 .lec-quiz { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; padding: 18px; border-radius: var(--r2); background: var(--raise); }
@@ -368,8 +367,8 @@ body:not(.browse) .find .search { display: none; }
 .player-foot { margin-top: 12px; }
 .player-foot > strong { display: block; margin-bottom: 10px; line-height: 1.35; }
 .yt-links { display: flex; flex-wrap: wrap; gap: 8px; }
-.yt-links button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--raise); color: var(--ink); font-size: .95rem; font-weight: 600; transition: background .25s, color .25s; }
-.yt-links button:hover { background: var(--edge); }
+.yt-links :is(button, a) { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--raise); color: var(--ink); font-size: .95rem; font-weight: 600; transition: background .25s, color .25s; }
+.yt-links :is(button, a):hover { background: var(--edge); }
 .yt-links svg { width: 17px; height: 17px; }
 .yt-links .ic-heart { width: 17px; height: 15px; }
 .ic-heart .h-fill { fill: transparent; transition: fill .2s; }
@@ -377,13 +376,8 @@ body:not(.browse) .find .search { display: none; }
 .yt-like[aria-pressed="true"] .h-fill { fill: #ff5c4d; }
 .yt-links .n { font-variant-numeric: tabular-nums; }
 .yt-links .n:empty { display: none; }
-.yt-links .yt-sub { background: var(--accent-soft); color: var(--accent-2); }       /* the site's colour, not YouTube's red; solid only where it opens the locked stops */
-.toll .yt-links .yt-sub, .reel-q .yt-links .yt-sub { background: var(--accent); color: var(--on-accent); }
-.yt-links .ic-tick { width: 0; margin-right: -8px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; transition: width .25s; }
-.yt-links .yt-sub[aria-pressed="true"] { background: var(--ok-soft); color: var(--ok); }
-.yt-sub[aria-pressed="true"] .ic-tick { width: 17px; margin-right: 0; stroke-dashoffset: 0; transition: width .25s, stroke-dashoffset .45s .15s; }
 .yt-comment[aria-expanded="true"] { background: var(--accent-soft) !important; color: var(--accent-2) !important; }
-.yt-links button.pop { animation: pop-btn .5s cubic-bezier(.3, 1.6, .5, 1); }
+.yt-links :is(button, a).pop { animation: pop-btn .5s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes pop-btn { 30% { transform: scale(.9); } 60% { transform: scale(1.12); } }
 .lec-quiz.after { flex-wrap: wrap; border: 2px solid transparent; }
 .lec-quiz .lec-on { flex-basis: 100%; }
@@ -459,7 +453,7 @@ body:has(.quiz[open]), body:has(.reels[open]), body:has(.sheet[open]), body.view
 .reel-q { overflow-y: auto; }
 .reel-q .qz-in { width: min(100%, 560px); margin: auto; }
 .reel-q .qz-in > .yt-links { margin: 18px 0 8px; }
-.reel-q .qz-in > .yt-links .yt-sub, .reel-n .btn { width: 100%; min-height: 54px; }
+.reel-n .btn { width: 100%; min-height: 54px; }
 .reel-n .btn { margin-top: 18px; }
 .rmap { flex: 1; min-height: 0; padding: 0 20px 40px; overflow-y: auto; outline: 0; }
 .rmap > * { max-width: 620px; margin-right: auto; margin-left: auto; }
@@ -569,7 +563,7 @@ body:has(.quiz[open]), body:has(.reels[open]), body:has(.sheet[open]), body.view
 .pfx i { position: absolute; left: 0; top: 0; display: block; will-change: transform, opacity; image-rendering: pixelated; }
 .pfx svg { display: block; }
 
-@media (prefers-reduced-motion: reduce) { .yt-links button.pop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .yt-links :is(button, a).pop { animation: none; } }
 .perch { position: absolute; right: 16px; bottom: calc(100% - 2px); z-index: 3; display: flex; align-items: flex-end; gap: 8px; }
 .perch .bit { flex: none; }
 .perch .bit.mood-idle { animation: breathe 3.2s ease-in-out infinite; }
@@ -591,12 +585,12 @@ body:has(.quiz[open]), body:has(.reels[open]), body:has(.sheet[open]), body.view
   .lec .yt-full { display: none; }                       /* the video has its own full-screen button */
   .yt-full .t { display: none; }
   .lec .yt-links { gap: 6px; }
-  .lec .yt-links button { flex: 1 1 auto; padding: 0 12px; }
+  .lec .yt-links :is(button, a) { flex: 1 1 auto; padding: 0 12px; }
 }
 @media (max-width: 350px) {
   .cc, .pick { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; }
   .module-head { grid-template-columns: 76px minmax(0, 1fr) 20px; column-gap: 12px; }
-  .reel-b .yt-links button { padding: 0 12px; }
+  .reel-b .yt-links :is(button, a) { padding: 0 12px; }
   .reel-b .btn { padding: 0 14px; }
   .trail { margin-left: -8px; }
 }
@@ -704,7 +698,7 @@ body:has(.quiz[open]), body:has(.reels[open]), body:has(.sheet[open]), body.view
 .err:empty { display: none; }
 .reels-top .txt { min-width: 44px; }
 .browse .resbar { margin-top: 16px; }
-@media (max-width: 400px) { .reel-b { gap: 8px; } .reel-b .yt-links { gap: 6px; } .reel-b .yt-links button { padding: 0 11px; } .reel-b .btn { padding: 0 14px; } }
+@media (max-width: 400px) { .reel-b { gap: 8px; } .reel-b .yt-links { gap: 6px; } .reel-b .yt-links :is(button, a) { padding: 0 11px; } .reel-b .btn { padding: 0 14px; } }
 
 /* ---------- the short read before a session ---------- */
 .before { margin: 4px 0 14px; padding: 20px; border-radius: var(--r2); background: var(--raise); }
@@ -729,11 +723,12 @@ body:has(.quiz[open]), body:has(.reels[open]), body:has(.sheet[open]), body.view
 .offer-l li::before { content: "✓"; margin-right: 10px; color: var(--ok); }
 .offer .offer-p { color: var(--ink); font: 700 1.6rem var(--head); }
 .offer .offer-n { margin-top: 22px; font-size: .95rem; }
-.social { display: flex; flex-wrap: wrap; gap: 10px; }
-.social .btn { flex: 1 1 200px; min-height: 52px; gap: 10px; }
-.social svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.offer .social { margin-top: 10px; }
-.offer .social .btn { flex: 1 1 200px; min-height: 46px; margin: 0; }
+/* the YouTube button: YouTube red, white text at 5.9:1 */
+.yt-links .yt-red, .btn.yt-red { gap: 10px; background: #c00; color: #fff; text-decoration: none; }
+.yt-links .yt-red:hover, .btn.yt-red:hover { background: #a80000; }
+.yt-red svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.offer .btn.yt-red { margin-top: 12px; }
+.you-sub .btn { width: 100%; min-height: 54px; margin: 24px 0 0; }
 .txt.inl { display: inline; min-height: 0; padding: 0; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .toll .btn { width: 100%; margin-top: 16px; background: var(--ink); color: var(--bg); }
 @media (min-width: 760px) { .toll .btn { width: auto; flex: none; margin: 0; } }

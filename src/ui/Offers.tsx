@@ -7,23 +7,23 @@ import { meOf, useDB } from '../lib/store';
 import { useApp } from './app-context';
 import { Ember } from './Ember';
 import { Modal } from './Modal';
-import { SocialLinks } from './Social';
+import { Subscribe } from './Social';
 import { pauseVideos } from './YouTube';
 
-/** The free step after the first session. It is a membership of this app; following on YouTube stays optional. */
+/** The free step after the first session. The YouTube button below it is a separate, optional thing: subscribing there never opens anything here. */
 export function JoinSheet({ onClose, then }: { onClose: () => void; then?: () => void }) {
   const db = useDB(), me = meOf(db), app = useApp(), on = joined(db);
   useEffect(() => { pauseVideos(); }, []);
   return (
-    <Modal className="sheet offer" label="Subscribe" onClose={onClose}><div className="sheet-b">
+    <Modal className="sheet offer" label="Unlock everything" onClose={onClose}><div className="sheet-b">
       <Ember size="lg" mood={on ? 'fire' : 'happy'} />
       <h2>{on ? 'You’re in!' : 'Unlock everything'}</h2>
-      <p>{on ? 'Your practice is open. Take it one small step at a time.' : 'Subscribe to this app once and every quiz and worksheet opens. It’s free and separate from YouTube. Videos stay open either way.'}</p>
+      <p>{on ? 'Your practice is open. Take it one small step at a time.' : 'One tap opens every quiz and worksheet. It’s free. Videos stay open either way.'}</p>
       {on ? <button type="button" className="btn btn-solid" onClick={() => { onClose(); if (then) setTimeout(then); }}>Continue</button>
         : <button type="button" className="btn btn-solid" onClick={(e) => { if (!me) { app.askProfile(); return; }      // the sheet comes back once there is a name
-          burst(e.currentTarget, 'like', 40); setReact('channel', true); }}>{me ? 'Subscribe for free' : 'Choose a name to subscribe'}</button>}
+          burst(e.currentTarget, 'like', 40); setReact('channel', true); }}>{me ? 'Unlock for free' : 'Choose a name to unlock'}</button>}
       {!on && <button type="button" className="txt" onClick={onClose}>Not now</button>}
-      <p className="offer-n">Want more? Find the channel here too, if you like.</p><SocialLinks />
+      <p className="offer-n">Like the videos? New ones come out on YouTube.</p><Subscribe big />
     </div></Modal>
   );
 }

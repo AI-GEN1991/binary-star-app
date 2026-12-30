@@ -6,8 +6,9 @@ Everything a person does is saved in their own browser. The only thing that can 
 ## What is open
 
 - **Nothing is paid.** Videos and Shorts always play. YouTube's rules do not allow a paid step or a "subscribe first" step in front of an embedded video.
-- **Before Subscribe:** the quiz and the worksheet of the first session someone watches are open. The others show a lock.
-- **Subscribe** opens everything. It is a free membership of this app, not of the YouTube channel.
+- **Before Unlock:** the quiz and the worksheet of the first session someone watches are open. The others show a lock.
+- **Unlock** opens everything, for free.
+- **Subscribe** is the YouTube channel: the button opens YouTube's own "Subscribe to this channel?". It never opens anything in the app, because YouTube does not allow rewards for subscribing.
 - The rules are in `src/lib/access.ts`. The Instagram link is in `src/config.ts`.
 - To sell half of the practice later, set `PAID_PRACTICE` to `true` in `src/config.ts`. That first needs a server with sign-in: everything the app shows is in files that anyone can open.
 

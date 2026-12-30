@@ -43,7 +43,7 @@ export function axis(max: number) {
   return { top, lines: Array.from({ length: top / step }, (_, i) => step * (i + 1)) };
 }
 export function csvText(c: Class) {
-  const rows: (string | number)[][] = [['Name', 'Email', 'Worksheets done', 'Out of', 'Done (course numbers)', 'Last active', 'Likes', 'Subscribed']];
+  const rows: (string | number)[][] = [['Name', 'Email', 'Worksheets done', 'Out of', 'Done (course numbers)', 'Last active', 'Likes', 'Unlocked']];
   c.students.forEach((s) => rows.push([s.name, s.email, s.n, c.total, c.course.sheets.filter((w) => s.u.done[w.id]).map((w) => w.no).join(' '), new Date(s.seen).toISOString(), s.likes, s.sub ? 'yes' : 'no']));
   return rows.map((r) => r.map((x) => {
     let t = String(x);

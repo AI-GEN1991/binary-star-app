@@ -76,7 +76,7 @@ describe('watched status', () => {
     l.seen = [lone]; expect(videoStatus(l, lone)).toBe('Watched'); expect(videoStatus(l, 'not-in-a-course')).toBe('');
   });
 });
-describe('one session open, the rest after Subscribe', () => {
+describe('one session open, the rest after Unlock', () => {
   const sessions = [...new Set(COURSES.flatMap((c) => c.ids))];
   const db = (more: Partial<User> = {}, seen: string[] = []) => { const d = emptyDB(); d.users.a = { ...user('a'), ...more }; d.users.a.learn.seen = seen; d.me = 'a'; return d; };
   const member = { reacts: { channel: true } as never };

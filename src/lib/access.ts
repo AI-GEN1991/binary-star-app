@@ -1,7 +1,7 @@
 /* Who can open what.
    Videos and Shorts: always free, never locked. YouTube does not allow a paid or "subscribe first" step in front of an embedded video.
-   Practice (the quiz and the one-page worksheet of a session): one session is open to everyone. The free Subscribe opens the rest;
-   it is a membership of this app, not of a YouTube channel.
+   Practice (the quiz and the one-page worksheet of a session): one session is open to everyone. The free Unlock opens the rest.
+   The Subscribe button is the YouTube channel. It must never open anything here: YouTube does not allow rewards for subscribing.
    With PAID_PRACTICE on (src/config.ts), the second half of every part is sold as Full practice. */
 import { COURSES, sessionOf } from '../data/content';
 import { PAID_PRACTICE } from '../config';
@@ -25,12 +25,12 @@ export type Access = 'open' | 'join' | 'plan';
 export const hasPlan = (d: DB) => { const u = meOf(d); return !PAID_PRACTICE || (!!u && (u.role === 'mentor' || !!u.plan)); };
 export const joined = (d: DB) => { const u = meOf(d); return !!u && (u.role === 'mentor' || !!u.plan || !!u.reacts.channel); };
 const SESSIONS = new Set(COURSES.flatMap((c) => c.ids)), isSession = (v: string) => SESSIONS.has(v);
-/** The one session that is open before Subscribe: the first one watched, or else the first one with a solved quiz or a finished worksheet. */
+/** The one session that is open before Unlock: the first one watched, or else the first one with a solved quiz or a finished worksheet. */
 export function firstSession(d: DB) { const l = learnOf(d); return l.seen.find(isSession) || [...Object.keys(l.best), ...Object.keys(meOf(d)?.done || {})].find(isSession) || ''; }
 export function practice(d: DB, vid: string): Access {
   const s = sessionOf(vid), first = firstSession(d);
   if (!FREE_SESSIONS.has(s) && !hasPlan(d)) return 'plan';
   return joined(d) || !first || first === s ? 'open' : 'join';
 }
-/** The quiz on a whole part covers many sessions, so it always comes with Subscribe. */
+/** The quiz on a whole part covers many sessions, so it always comes with Unlock. */
 export const partPractice = (d: DB): Access => (joined(d) ? 'open' : 'join');

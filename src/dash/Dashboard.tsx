@@ -164,7 +164,7 @@ function LectureStats({ c, db, show }: { c: Class; db: DB; show: Show }) {
     <>
       <div className="d-page-h"><h1>Lectures</h1><div className="d-seg" role="group" aria-label="Show">{([['worksheets', 'Worksheets'], ['quizzes', 'Quizzes'], ['likes', 'Likes']] as const).map(([k, t]) => <button type="button" key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{t}</button>)}</div></div>
       {tab === 'worksheets' ? <Sheets c={c} show={show} /> : tab === 'likes' ? (
-        <section className="d-card"><div className="d-card-h"><p className="d-muted">{many(liked.reduce((a, x) => a + x[1], 0), 'like')} · {c.students.filter((s) => s.sub).length} subscribed</p></div>
+        <section className="d-card"><div className="d-card-h"><p className="d-muted">{many(liked.reduce((a, x) => a + x[1], 0), 'like')} · {c.students.filter((s) => s.sub).length} unlocked</p></div>
           {liked.length ? <ol className="d-rows">{liked.map(([id, n]) => <li key={id}><a className="d-row" style={{ color: 'inherit', textDecoration: 'none' }} target="_blank" rel="noopener" href={'https://youtu.be/' + encodeURIComponent(id)}><span className="d-grow"><strong>{c.videoTitle(id)}</strong><Meter p={percent(n, liked[0][1])} /></span><span className="d-num"><span className="sr">Likes: </span>{n}</span></a></li>)}</ol> : <p className="d-empty">No likes yet.</p>}</section>
       ) : !taken.length ? <p className="d-card d-empty">No quiz results yet. They land here when a student finishes a quiz.</p> : (
         <>
@@ -200,7 +200,7 @@ function StudentSheet({ c, db, uid, onClose }: { c: Class; db: DB; uid: string; 
   return (
     <>
       <div className="d-sheet-h"><Av name={s.name} /><div><h2>{s.name}</h2><small>{s.email || 'No email'}</small></div><Close onClick={onClose} /></div>
-      <div className="d-facts"><div><strong>{s.n}/{c.total}</strong><small>done</small></div><div><strong>{s.week}</strong><small>this week</small></div><div><strong>{s.likes}</strong><small>{s.sub ? 'likes, subscribed' : 'likes'}</small></div></div>
+      <div className="d-facts"><div><strong>{s.n}/{c.total}</strong><small>done</small></div><div><strong>{s.week}</strong><small>this week</small></div><div><strong>{s.likes}</strong><small>{s.sub ? 'likes, unlocked' : 'likes'}</small></div></div>
       <p className="d-muted">Last active {ago(s.seen)}{s.lastDone > 0 && ` · last finished a worksheet ${ago(s.lastDone)}`}</p>
       {s.email && <p style={{ marginTop: 12 }}><a className="d-btn d-btn-primary d-btn-wide" href={draft(s, c, s.week ? 'cheer' : 'nudge')}>{s.week ? 'Write a Cheer' : 'Write a Nudge'}</a></p>}
       {PAID_PRACTICE && <p className="d-plan"><span><strong>Full practice</strong><small>{s.u.plan ? 'Open since ' + new Date(s.u.plan).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : s.u.asked ? 'Asked ' + ago(s.u.asked) : 'Free half only'}</small></span><button type="button" className="d-btn" onClick={() => setPlan(s.uid, !s.u.plan)}>{s.u.plan ? 'Close it' : 'Open it'}</button></p>}

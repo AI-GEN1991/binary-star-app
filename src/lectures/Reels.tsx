@@ -96,7 +96,7 @@ function Feed({ want, onSolved, onClose }: { want: string; onSolved: () => void;
         return (
           <section className="reel reel-q" key={i} data-i={i} aria-label="Question">
             {access === 'plan' ? <div className="qz-in"><Ember size="lg" mood="happy" /><h2 className="qz-q">Well watched!</h2><p className="qz-p">This question is part of Full practice. The videos stay free.</p><div className="reel-n"><button type="button" className="btn btn-solid" onClick={() => { visit(v); to(i + 1); }}>{i === end ? endName : 'Next reel'}</button></div><div className="reel-n"><button type="button" className="btn" onClick={app.askPlan}>See Full practice</button></div></div>
-              : access === 'join' ? <div className="qz-in"><Ember size="lg" mood="happy" /><h2 className="qz-q">Nice start!</h2><p className="qz-p">Subscribe once to unlock the questions. It’s free, and the videos stay open.</p><div className="reel-n"><button type="button" className="btn btn-solid" onClick={() => app.askJoin()}>Subscribe for free</button></div><div className="reel-n">{next(false)}</div></div>
+              : access === 'join' ? <div className="qz-in"><Ember size="lg" mood="happy" /><h2 className="qz-q">Nice start!</h2><p className="qz-p">One tap unlocks every question. It’s free, and the videos stay open.</p><div className="reel-n"><button type="button" className="btn btn-solid" onClick={() => app.askJoin()}>Unlock for free</button></div><div className="reel-n">{next(false)}</div></div>
               : seen.includes(i) && <Ask vid={v} keys={at === i} onSolved={(a) => { recall(a); visit(v); saveResult(run, 'Reels', [a]); onSolved(); }} next={next} />}
           </section>
         );

@@ -80,7 +80,7 @@ export function CourseView({ course, vid }: { course: Course; vid?: string }) {
                     const lec = lecture(v), on = mine && playing.vid === v, cur = p.next?.part.id === part.id && p.next.index === i, access = practice(db, v), nx = after(part.id, v), status = sessionStatus(l, v);
                     return [
                       i === paid && <li className="toll" key="toll"><div><strong>Videos stay free</strong><span>{part.ids.slice(i).some((x) => FREE_SESSIONS.has(x)) ? 'Some quizzes below' : 'The quizzes from here on'} are part of Full practice.</span></div><button type="button" className="btn" onClick={app.askPlan}>See Full practice</button></li>,
-                      i === locked && <li className="toll" key="lock"><div><strong>Subscribe to unlock the rest</strong><span>It’s free and opens every quiz and worksheet. Videos and Shorts always play.</span></div><button type="button" className="btn" onClick={() => app.askJoin()}>Subscribe for free</button></li>,
+                      i === locked && <li className="toll" key="lock"><div><strong>Unlock the rest</strong><span>It’s free and opens every quiz and worksheet. Videos and Shorts always play.</span></div><button type="button" className="btn" onClick={() => app.askJoin()}>Unlock for free</button></li>,
                       <li key={v} className={'lec' + (isDone(l, v) ? ' been' : '') + (i && isDone(l, part.ids[i - 1]) ? ' from' : '')}>
                         <button type="button" className="lec-b" aria-expanded={on} onClick={() => play(part.id, v, true)}>
                           <Trail i={i} last={i === part.ids.length - 1}><b>{i + 1}</b>{cur && !on && <span className="here"><Ember size="sm" /></span>}</Trail>
@@ -88,8 +88,8 @@ export function CourseView({ course, vid }: { course: Course; vid?: string }) {
                         {on && !playing.go && <Before vid={v} quiz={access === 'open'} onStart={() => play(part.id, v, false, true)} />}
                         {on && playing.go && <Player videos={versions(v)} autoplay line={line} say={say} onStart={() => setReady(false)} onEnd={() => { visit(v); setReady(true); say(access === 'open' ? 'Well done! Ready for 3 questions?' : 'Well done! On to the next one?', 'fire', 15000); }}>
                           <div className={'lec-quiz after' + (ready ? ' ready' : '')}>
-                            <div><strong>{access === 'open' ? 'Quick quiz' : 'Quiz and worksheet'}</strong><span>{access === 'plan' ? 'Part of Full practice' : access === 'join' ? 'Subscribe for free to unlock them' : '3 questions on this session'}</span></div>
-                            <button type="button" className="btn btn-solid" onClick={() => ask({ kind: 'lecture', vid: v, part, course })}>{access === 'join' ? 'Subscribe' : access === 'plan' ? 'See Full practice' : 'Take the quiz'}</button>
+                            <div><strong>{access === 'open' ? 'Quick quiz' : 'Quiz and worksheet'}</strong><span>{access === 'plan' ? 'Part of Full practice' : access === 'join' ? 'Free to unlock' : '3 questions on this session'}</span></div>
+                            <button type="button" className="btn btn-solid" onClick={() => ask({ kind: 'lecture', vid: v, part, course })}>{access === 'join' ? 'Unlock' : access === 'plan' ? 'See Full practice' : 'Take the quiz'}</button>
                             {access !== 'open' && <button type="button" className="txt lec-on" onClick={() => { visit(v); if (nx) play(nx.part, nx.vid); else setPlaying(null); }}>{nx ? 'Go on without them' : 'Finish without them'}</button>}
                           </div>
                           {access === 'open' && <div className="lec-quiz sheet-in"><div><strong>Worksheet</strong><span>{ticks[v] ? 'Done. Open it any time' : 'One page, one idea'}</span></div><button type="button" className="btn" onClick={() => setPage({ part: part.id, vid: v, go: true })}>{Icon.sheet}Open</button></div>}</Player>}
