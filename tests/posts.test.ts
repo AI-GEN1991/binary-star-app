@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { lecture } from '../src/data/content';
-import { findPosts, POSTS } from '../src/pages/Posts';
+import { lecture, sessionOf, versions } from '../src/data/content';
+import { findPosts, lessonOf, POSTS } from '../src/pages/Posts';
 
 describe('From our posts', () => {
   it('has a real video for every poster, once', () => {
@@ -9,6 +9,9 @@ describe('From our posts', () => {
       expect(title).toBeTruthy(); expect(lecture(id).title).toBeTruthy();
       expect(reel).toMatch(/^([\w-]{11})?$/); expect([0, 1]).toContain(full);
     }
+  });
+  it('can play every poster’s video in the app, inside a real lesson', () => {
+    for (const [, id] of POSTS) { expect(versions(sessionOf(id)).map((v) => v.id)).toContain(id); expect(lessonOf(id)).toMatch(/^\/course\/.+\/[\w-]{11}$/); }
   });
   it('finds a poster by its words, whatever the signs', () => {
     expect(findPosts('average lie')[0][0]).toBe('Can an average lie?');

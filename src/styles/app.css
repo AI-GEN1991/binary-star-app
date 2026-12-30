@@ -855,4 +855,7 @@ body:has(.quiz[open]), body:has(.reels[open]), body:has(.sheet[open]), body.view
 .posts h2 { font: 600 1.15rem/1.35 var(--head); }
 .posts-b { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .posts > .btn { margin-top: 20px; }
+.posts .player { margin-top: 14px; }
+.posts-q { width: 100%; margin-top: 12px; }
+@media (max-width: 400px) { .posts-b { gap: 8px; } .posts-b .btn { padding: 0 16px; } }
 .posts-0 { padding: 24px 0; color: var(--muted); }
