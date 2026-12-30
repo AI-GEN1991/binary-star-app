@@ -1,6 +1,6 @@
 import { PAID_PRACTICE } from '../config';
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { ClassSheet } from '../data/content';
+import { CLASS_COURSES, ClassSheet } from '../data/content';
 import { leave, setPlan } from '../lib/actions';
 import { go, useKept } from '../lib/router';
 import { DB, update, useDB, User } from '../lib/store';
@@ -11,10 +11,10 @@ import { Icon as AppIcon } from '../ui/icons';
 import { activity, axis, byModule, Class, classOf, courseByKey, csvText, Day, draft, FILTERS, finishers, isActive, isQuiet, percent, Student } from './data';
 import { addSample, hasSample, removeSample } from './sample';
 
-const VIEWS = ['home', 'students', 'worksheets', 'lectures', 'messages'] as const;
+const VIEWS = ['home', 'students', 'lectures', 'messages'] as const;
 type View = (typeof VIEWS)[number];
 const DRAW: Record<string, ReactNode> = {
-  home: AppIcon.home.props.children, lectures: AppIcon.lectures.props.children, worksheets: AppIcon.worksheets.props.children,
+  home: AppIcon.home.props.children, lectures: AppIcon.lectures.props.children,
   students: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 19.5c.6-3.6 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 5a3.300 3.300 0 0 1 0 6.200M18 14.500c1.900.7 3.100 2.300 3.500 5" /></>,
   messages: <path d="M12 4c5 0 8.800 3.300 8.800 7.600S17 19.200 12 19.200c-1 0-2-.1-2.900-.4L5 20.800l.6-3.700c-1.500-1.400-2.400-3.300-2.400-5.500C3.200 7.300 7 4 12 4z" />,
   search: <><circle cx="11" cy="11" r="6.500" /><path d="m16 16 4.500 4.500" /></>, download: <path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14" />, close: <path d="m6 6 12 12M18 6 6 18" />, chev: <path d="m9.500 6 6 6-6 6" />
@@ -28,7 +28,7 @@ export default function Dashboard({ me, parts }: { me: User; parts: string[] }) 
   const db = useDB(), app = useApp(), course = courseByKey(parts[0]), view: View = VIEWS.find((v) => v === parts[1]) || 'home', c = classOf(db, course), main = useRef<HTMLElement>(null);
   const [menu, setMenu] = useState(false), [sheet, setSheet] = useState<{ student?: string; ws?: string } | null>(null), [toast, setToast] = useState('');
   const [filter, setFilter] = useKept('d-filter', 'all'), [q, setQ] = useKept('d-q', '');
-  const uids = new Set(c.students.map((s) => s.uid)), msgs = db.messages.filter((m) => uids.has(m.uid)).sort((a, b) => b.at - a.at), read = db.read[course.key] || 0, unread = view === 'messages' ? 0 : msgs.filter((m) => m.at > read).length;
+  const uids = new Set(c.students.map((s) => s.uid)), msgs = db.messages.filter((m) => uids.has(m.uid)).sort((a, b) => b.at - a.at), read = db.read.all || 0, unread = view === 'messages' ? 0 : msgs.filter((m) => m.at > read).length;
   const open = (v: View, f?: string) => { if (f) { setFilter(f); setQ(''); } go(`/class/${course.key}/${v}`); };
   useEffect(() => { window.scrollTo(0, 0); main.current?.focus({ preventScroll: true }); setSheet(null); }, [view, course.key]);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 3000); return () => clearTimeout(t); }, [toast]);
@@ -56,7 +56,7 @@ export default function Dashboard({ me, parts }: { me: User; parts: string[] }) 
         <button type="button" className="d-skip" onClick={() => main.current?.focus()}>Skip to content</button>
         <header className="d-top">
           <a className="d-brand" href="#/" aria-label="Binary Star, open the course site"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="13" r="6" /><circle cx="22.500" cy="21" r="4" opacity=".7" /></svg><span>Binary Star</span></a>
-          <div className="d-seg" role="group" aria-label="Course">{(['cv', 'aiml'] as const).map((k) => <button type="button" key={k} aria-pressed={course.key === k} aria-label={courseByKey(k).name} onClick={() => { setQ(''); setFilter('all'); go(`/class/${k}/${view}`, true); }}>{courseByKey(k).short}</button>)}</div>
+          <label className="d-pick"><span className="sr">Subject</span><select className="d-select" value={course.key} onChange={(e) => { setQ(''); setFilter('all'); go(`/class/${e.target.value}/${view}`, true); }}>{CLASS_COURSES.map((k) => <option key={k.key} value={k.key}>{k.name}</option>)}</select></label>
           <div className="d-top-r"><button type="button" className="d-ico-b" aria-label="Change colour" onClick={app.pickColour}>{AppIcon.colour}</button>
             <div className="d-auth"><button type="button" className="d-me" aria-label="Account" aria-expanded={menu} onClick={() => setMenu(!menu)}><Av name={me.name} /></button>
               {menu && <div className="d-menu"><p>{me.name}<br /><small>Everything is saved in this browser</small></p>
@@ -68,9 +68,8 @@ export default function Dashboard({ me, parts }: { me: User; parts: string[] }) 
           {sample && <p className="d-card d-note d-full"><span>Showing a made-up sample class.</span><button type="button" className="d-link" onClick={() => { removeSample(); setToast('Sample class removed'); }}>Remove it</button></p>}
           {view === 'home' && <Home c={c} open={open} show={show} />}
           {view === 'students' && <Students c={c} filter={filter} setFilter={setFilter} q={q} setQ={setQ} show={show} onCsv={exportCsv} />}
-          {view === 'worksheets' && <Sheets c={c} show={show} />}
-          {view === 'lectures' && <LectureStats c={c} db={db} />}
-          {view === 'messages' && <Messages key={course.key} msgs={msgs} read={read} course={course.key} />}
+          {view === 'lectures' && <LectureStats c={c} db={db} show={show} />}
+          {view === 'messages' && <Messages msgs={msgs} read={read} />}
         </main>
       </div>
       {sheet && <Modal className="d-sheet" label="Details" onClose={() => setSheet(null)}>{sheet.student ? <StudentSheet key={sheet.student} c={c} db={db} uid={sheet.student} onClose={() => setSheet(null)} /> : <WorksheetSheet c={c} id={sheet.ws!} show={show} onClose={() => setSheet(null)} />}</Modal>}
@@ -91,7 +90,7 @@ function Home({ c, open, show }: { c: Class; open: (v: View, f?: string) => void
       <section className="d-hello d-full"><div><h1>{!S.length ? `No ${c.course.name} students yet` : week ? <><b>{week}</b> {week === 1 ? 'worksheet' : 'worksheets'} smashed this week</> : 'A quiet week so far'}</h1>
         <p className="d-muted">{S.length ? c.course.name : 'Students who use this browser show up here.'}</p>
         {!S.length && <p style={{ marginTop: 14 }}><button type="button" className="d-btn d-btn-primary" onClick={addSample}>Try it with a sample class</button></p>}</div><img src="./ember.svg" width="104" height="104" alt="" /></section>
-      <section className="d-kpis d-full" aria-label="Summary">{kpi(S.length, 'Students', 'students', 'all')}{kpi(S.filter(isActive).length, 'Active this week', 'students', 'active')}{kpi(S.filter((s) => s.n >= c.total).length, 'Finished all ' + c.total, 'students', 'finished')}{kpi(S.length ? (ticks / S.length).toFixed(1) : 0, 'Average done', 'worksheets')}</section>
+      <section className="d-kpis d-full" aria-label="Summary">{kpi(S.length, 'Students', 'students', 'all')}{kpi(S.filter(isActive).length, 'Active this week', 'students', 'active')}{kpi(S.filter((s) => s.n >= c.total).length, 'Finished all ' + c.total, 'students', 'finished')}{kpi(S.length ? (ticks / S.length).toFixed(1) : 0, 'Average done', 'lectures')}</section>
       {PAID_PRACTICE && S.some((s) => s.u.asked) && <section className="d-card d-full"><div className="d-card-h"><h2>Asked for Full practice</h2></div><ul className="d-rows">{S.filter((s) => s.u.asked).map((s) => <li className="d-row" key={s.uid}><button type="button" className="d-person" onClick={() => show.student(s.uid)}><Av name={s.name} /><span><strong className="d-nm">{s.name}</strong><small>{ago(s.u.asked)}</small></span></button><button type="button" className="d-btn d-btn-cheer" aria-label={'Open Full practice for ' + s.name} onClick={() => setPlan(s.uid, true)}>Open</button></li>)}</ul></section>}
       <Chart c={c} />
       <section className="d-card"><div className="d-card-h"><h2>Celebrate</h2>{stars.length > 3 && <button type="button" className="d-link" onClick={() => open('students', 'done7')}>See all</button>}</div>
@@ -142,7 +141,7 @@ function Sheets({ c, show }: { c: Class; show: Show }) {
   const row = (w: ClassSheet) => <li key={w.id}><button type="button" className="d-row" onClick={() => show.ws(w.id)}><span className="d-no">{w.no}</span><span className="d-grow"><strong>{w.title}</strong><Meter p={percent(count(w), S)} /></span><span className="d-num">{count(w)}/{S}</span></button></li>;
   return (
     <>
-      <div className="d-page-h"><h1>Worksheets</h1><label><span className="sr">Order</span><select className="d-select" value={sort} onChange={(e) => setSort(e.target.value)}><option value="course">Course order</option><option value="most">Most done</option><option value="least">Least done</option></select></label></div>
+      <div className="d-page-h"><h2>Worksheets</h2><label><span className="sr">Order</span><select className="d-select" value={sort} onChange={(e) => setSort(e.target.value)}><option value="course">Course order</option><option value="most">Most done</option><option value="least">Least done</option></select></label></div>
       {sort !== 'course' ? <section className="d-card"><ul className="d-rows">{c.course.sheets.slice().sort((a, b) => (sort === 'most' ? -1 : 1) * (count(a) - count(b))).map(row)}</ul></section>
         : byModule(c.course).map((m) => { const on = open.includes(m.no); return (
           <details className="d-card d-mod" key={m.no} open={on}><summary onClick={(e) => { e.preventDefault(); setOpen(on ? open.filter((x) => x !== m.no) : [...open, m.no]); }}><div><h2>{m.title}</h2><small>{many(m.sheets.length, 'worksheet')} · {percent(m.sheets.reduce((a, w) => a + count(w), 0), S * m.sheets.length)}% done</small></div><I n="chev" /></summary>{on && <ul className="d-rows">{m.sheets.map(row)}</ul>}</details>
@@ -151,9 +150,9 @@ function Sheets({ c, show }: { c: Class; show: Show }) {
   );
 }
 
-/* ---------- lectures: likes and quiz results ---------- */
-function LectureStats({ c, db }: { c: Class; db: DB }) {
-  const [tab, setTab] = useKept<'quizzes' | 'likes'>('d-lec', 'quizzes'), uids = new Set(c.students.map((s) => s.uid)), likes = new Map<string, number>(), quizzes = new Map<string, { n: number; ok: number; all: number }>(), missed = new Map<string, { q: string; n: number }>();
+/* ---------- lectures: worksheets, quiz results and likes ---------- */
+function LectureStats({ c, db, show }: { c: Class; db: DB; show: Show }) {
+  const [tab, setTab] = useKept<'worksheets' | 'quizzes' | 'likes'>('d-lec', 'worksheets'), uids = new Set(c.students.map((s) => s.uid)), likes = new Map<string, number>(), quizzes = new Map<string, { n: number; ok: number; all: number }>(), missed = new Map<string, { q: string; n: number }>();
   c.students.forEach((s) => Object.keys(s.u.reacts).forEach((k) => { const id = k.slice(2); if (k.startsWith('v_') && c.videoTitle(id)) likes.set(id, (likes.get(id) || 0) + 1); }));
   db.results.filter((r) => uids.has(r.uid)).forEach((r) => {
     const x = quizzes.get(r.quiz) || { n: 0, ok: 0, all: 0 };
@@ -163,8 +162,8 @@ function LectureStats({ c, db }: { c: Class; db: DB }) {
   const liked = [...likes].sort((a, b) => b[1] - a[1]), taken = [...quizzes].sort((a, b) => b[1].n - a[1].n), hard = [...missed.values()].sort((a, b) => b.n - a.n).slice(0, 5);
   return (
     <>
-      <div className="d-page-h"><h1>Lectures</h1><div className="d-seg" role="group" aria-label="Show">{([['quizzes', 'Quizzes'], ['likes', 'Likes']] as const).map(([k, t]) => <button type="button" key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{t}</button>)}</div></div>
-      {tab === 'likes' ? (
+      <div className="d-page-h"><h1>Lectures</h1><div className="d-seg" role="group" aria-label="Show">{([['worksheets', 'Worksheets'], ['quizzes', 'Quizzes'], ['likes', 'Likes']] as const).map(([k, t]) => <button type="button" key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{t}</button>)}</div></div>
+      {tab === 'worksheets' ? <Sheets c={c} show={show} /> : tab === 'likes' ? (
         <section className="d-card"><div className="d-card-h"><p className="d-muted">{many(liked.reduce((a, x) => a + x[1], 0), 'like')} · {c.students.filter((s) => s.sub).length} subscribed</p></div>
           {liked.length ? <ol className="d-rows">{liked.map(([id, n]) => <li key={id}><a className="d-row" style={{ color: 'inherit', textDecoration: 'none' }} target="_blank" rel="noopener" href={'https://youtu.be/' + encodeURIComponent(id)}><span className="d-grow"><strong>{c.videoTitle(id)}</strong><Meter p={percent(n, liked[0][1])} /></span><span className="d-num"><span className="sr">Likes: </span>{n}</span></a></li>)}</ol> : <p className="d-empty">No likes yet.</p>}</section>
       ) : !taken.length ? <p className="d-card d-empty">No quiz results yet. They land here when a student finishes a quiz.</p> : (
@@ -178,15 +177,15 @@ function LectureStats({ c, db }: { c: Class; db: DB }) {
 }
 
 /* ---------- messages: opening the page marks them as read ---------- */
-function Messages({ msgs, read, course }: { msgs: DB['messages']; read: number; course: string }) {
+function Messages({ msgs, read }: { msgs: DB['messages']; read: number }) {
   const [since] = useState(read), newest = msgs[0]?.at || 0;
-  useEffect(() => { if (newest > read) update((d) => { d.read[course] = Date.now(); }); }, [newest, read, course]);
+  useEffect(() => { if (newest > read) update((d) => { d.read.all = Date.now(); }); }, [newest, read]);
   return (
     <>
       <div className="d-page-h"><h1>Messages</h1></div>
       {msgs.length ? msgs.map((m) => (
         <article className="d-card d-msg" key={m.id}><div className="d-msg-h"><Av name={m.name} /><div><strong>{m.name}</strong><small>{m.email && m.email + ' · '}{ago(m.at)}</small></div>{m.at > since && <span className="d-tag d-new">New</span>}</div><p>{m.text}</p>
-          <div className="d-msg-f"><span className="d-tag">{m.topic}</span>{m.email && <a className="d-btn d-btn-soft" href={`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent(`Re: your ${m.topic.toLowerCase()} on 10-Minute Worksheets`)}`}>Reply</a>}</div></article>
+          <div className="d-msg-f"><span className="d-tag">{m.topic}</span>{m.email && <a className="d-btn d-btn-soft" href={`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent(`Re: your ${m.topic.toLowerCase()} on Binary Star`)}`}>Reply</a>}</div></article>
       )) : <p className="d-card d-empty">No messages yet. Notes from the Contact page land here.</p>}
     </>
   );

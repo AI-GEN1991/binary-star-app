@@ -6,8 +6,8 @@ import { Face } from './Face';
 import { Icon } from './icons';
 import { SOCIAL } from './Social';
 
-export type Place = 'home' | 'lectures' | 'worksheets' | 'you';
-const PLACES: [Place, string, string][] = [['home', 'Home', '/'], ['lectures', 'Lectures', '/lectures'], ['worksheets', 'Worksheets', '/worksheets'], ['you', 'You', '/you']];
+export type Place = 'home' | 'lectures' | 'you';
+const PLACES: [Place, string, string][] = [['home', 'Home', '/'], ['lectures', 'Lectures', '/lectures'], ['you', 'You', '/you']];
 
 function Links({ at, icons }: { at: Place; icons?: boolean }) {
   return PLACES.map(([id, name, to]) => (

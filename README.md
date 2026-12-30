@@ -1,15 +1,15 @@
 # Binary Star app
 
-React version of the Binary Star site: worksheets, lectures with quizzes, Reels, leaderboard and the class dashboard.
+React version of the Binary Star site: lectures that each come with a quiz and a one-page worksheet, Reels, leaderboard and the class dashboard.
 Everything a person does is saved in their own browser. There is no server, no sign-in service and no Google Sheet.
 
 ## What is open
 
 - **Nothing is paid.** Videos and Shorts always play. YouTube's rules do not allow a paid step or a "subscribe first" step in front of an embedded video.
-- **Before Subscribe:** the quiz of the first session someone watches, and the first worksheet, are open. Every other quiz, worksheet and PDF shows a lock.
+- **Before Subscribe:** the quiz and the worksheet of the first session someone watches are open. The others show a lock.
 - **Subscribe** opens everything. It is a free membership of this app, not of the YouTube channel.
 - The rules are in `src/lib/access.ts`. The Instagram link is in `src/config.ts`.
-- To sell half of the practice later, set `PAID_PRACTICE` to `true` in `src/config.ts`. That first needs a server with sign-in: files in `public` can be opened by anyone who knows their address.
+- To sell half of the practice later, set `PAID_PRACTICE` to `true` in `src/config.ts`. That first needs a server with sign-in: everything the app shows is in files that anyone can open.
 
 ## Run it
 
@@ -41,17 +41,24 @@ All paths are relative and pages use `#` addresses, so it works at any address, 
 
 | Folder | What is in it |
 |---|---|
-| `src/data` | Worksheets, lectures and questions, plus `content.ts`, which reads them |
+| `src/data` | Lectures, questions and worksheets, plus `content.ts`, which reads them |
 | `src/lib` | Saving (`store.ts`, `actions.ts`), learning rules (`learn.ts`), leaderboard, addresses, colours |
-| `src/pages` | Home, Worksheets, You, Contact, Privacy |
-| `src/lectures` | Course list, course map, quiz, Reels |
+| `src/pages` | Home, You, Contact, Privacy |
+| `src/lectures` | Course list, course map, quiz, worksheet, Reels |
 | `src/dash` | Class dashboard and the sample class |
 | `src/ui` | Shared parts: player, comments, Ember, dialogs |
-| `public` | Worksheet pages and PDFs |
+| `scripts/worksheets` | The text and pictures of every worksheet |
+| `public` | Icons |
 
 ## New videos on the channel
 
-Add the video to `scripts/channel-videos.json`, give it a place in `scripts/channel.mjs` and three questions in `scripts/channel-questions.txt`, then run `npm run channel`.
+Add the video to `scripts/channel-videos.json`, give it a place in `scripts/channel.mjs` and three questions in `scripts/channel-questions.txt`, then run `npm run channel`. Add its worksheet as below.
 Before a new session starts, people see one line on the idea, one on why it is worth it, and what to do (`src/data/reads.json`). Every part opens with its Shorts, then the lectures in teaching order. A lecture that has a Short plays the Short first, then moves on to the lecture. A music-only version may follow. All versions share three questions and count as one step, and every step ends with that quiz.
 
-`npm run import -- ../site` copies worksheets, lectures and questions again from the original site's folder.
+## Worksheets
+
+There is no separate worksheet section. Every session has its own page: one concept, one picture, one example and three questions. It opens next to the quiz and prints on one A4 sheet with room to write.
+
+One line in `scripts/worksheets/*.txt` is one page: `number|concept|picture|example|question => answer|question => answer|question => answer`. The session of each number is in `order.json`. Pictures are written in a few words, such as `bars Tea 96; Coffee 98*`; `scripts/worksheets-draw.mjs` explains each kind. A sum after `~~` is worked out while building, and the build stops if the answer is wrong. Then run `npm run worksheets`.
+
+`npm run import -- ../site` copies lectures and questions again from the original site's folder.

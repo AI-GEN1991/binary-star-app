@@ -220,3 +220,5 @@
 :where(.dash) .d-select { padding-right: 26px; }
 :where(.dash) .d-plan { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 12px 14px; border-radius: 16px; background: var(--fill-2); }
 :where(.dash) .d-plan small { display: block; color: var(--muted); }
+:where(.dash) .d-top .d-pick { margin: 0 auto; min-width: 0; }
+@media (min-width: 900px) { :where(.dash) .d-top .d-pick { margin: 0 auto 0 0; } }

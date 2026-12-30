@@ -1,6 +1,5 @@
 /* Leaderboard: nicknames only. Names are built from two word lists, so nobody can type their own,
    and one nickname belongs to one student. */
-import { SHEETS } from '../data/content';
 import type { DB, User } from './store';
 import { monday } from './util';
 
@@ -19,7 +18,7 @@ export function freeNicks(d: DB, count = 6): string[] {
   return out;
 }
 export function score(u: User, now = new Date()) {
-  const from = monday(now).getTime(), at = SHEETS.map((s) => u.done[s.id]).filter(Boolean);
+  const from = monday(now).getTime(), at = Object.values(u.done);      // ticks from the earlier worksheets still count
   return { all: at.length, week: at.filter((t) => t >= from).length };
 }
 export type Row = { uid: string; nick: string; s: number; rank: number };

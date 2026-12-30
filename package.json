@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "import": "node scripts/import-content.mjs",
     "channel": "node scripts/channel.mjs",
+    "worksheets": "node scripts/worksheets.mjs",
     "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {

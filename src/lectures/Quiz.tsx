@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { MENTOR_ENTRY } from '../config';
 import { Course, Part, Question, lecture, question, questionsOf, topicQuestions } from '../data/content';
 import { finishQuiz, recall, saveResult, told } from '../lib/actions';
 import { burst } from '../lib/fx';
@@ -12,7 +13,7 @@ import { pauseVideos } from '../ui/YouTube';
 import { QuestionCard, resetStreak } from './QuestionCard';
 
 export type QuizSpec = { kind: 'review'; ids: string[] } | { kind: 'part'; part: Part; from?: string[] } | { kind: 'lecture'; vid: string; part: Part; course: Course; skip?: boolean };
-export type AfterQuiz = { watch: () => void; next: (() => void) | null; short: (vid: string) => void; partDone: string };
+export type AfterQuiz = { watch: () => void; next: (() => void) | null; sheet: (() => void) | null; short: (vid: string) => void; partDone: string };
 
 export function pickQuestions(spec: QuizSpec): Question[] {
   if (spec.kind === 'review') return spec.ids.map((id) => question(id)!);
@@ -47,7 +48,7 @@ export function Quiz({ spec, after, onClose }: { spec: QuizSpec; after?: AfterQu
   function finish() {
     const all = answers, s = all.filter((a) => a.ok).length, missed = spec.kind === 'lecture' && !!spec.skip && run === 0 && s < n;
     if (spec.kind !== 'review') finishQuiz({ key: spec.kind === 'part' ? spec.part.id : spec.vid, score: s, total: n, lecture: spec.kind === 'lecture' ? spec.vid : undefined, course: spec.kind === 'lecture' ? spec.course.id : undefined, count: !missed, first: run === 0 });
-    if (me) setSaved(saveResult(newId(), (spec.kind === 'lecture' ? 'Lecture: ' : '') + title, all) ? 'Saved. Your mentor can see this result.' : 'This result could not be saved in this browser.');
+    if (me) setSaved(saveResult(newId(), (spec.kind === 'lecture' ? 'Lecture: ' : '') + title, all) ? (MENTOR_ENTRY ? 'Saved. Your mentor can see this result.' : 'Saved on this device.') : 'This result could not be saved in this browser.');
     setStep(n);
     feel(s === n ? 'fire' : 'happy');
     setTimeout(() => burst(body.current?.querySelector('.bit') ?? null, 'right', 40), 60);
@@ -62,7 +63,7 @@ export function Quiz({ spec, after, onClose }: { spec: QuizSpec; after?: AfterQu
       <div className="qz-ember"><Ember size="lg" mood="happy" /></div>
       <h2 tabIndex={-1}>{n} small {n === 1 ? 'question' : 'questions'}</h2>
       <p className="qz-p">No timer. If you miss one, you get a hint and another go.</p>
-      <p className="qz-p">{me ? 'Your mentor will see your name, score and first answers.' : 'Without a profile, your result is not saved for your mentor.'}</p>
+      <p className="qz-p">{!me ? 'Without a profile, your result is not saved.' : MENTOR_ENTRY ? 'Your mentor will see your name, score and first answers.' : 'Your result stays on this device.'}</p>
       <button type="button" className="btn btn-solid" onClick={() => { if (me) told(); setStep(0); }}>Start</button>
       {!me && <button type="button" className="btn" onClick={then(app.askProfile)}>Choose a profile first</button>}
     </div>
@@ -78,6 +79,7 @@ export function Quiz({ spec, after, onClose }: { spec: QuizSpec; after?: AfterQu
     const nextLabel = 'Next lecture', acts = [];
     if (watch) acts.push(button('Watch the lecture', then(after?.watch), true), button('Not now', onClose));
     else if (short) acts.push(button('Watch the Short', then(() => after?.short(short)), true), after?.next ? button(nextLabel, then(after.next)) : button('Not now', onClose));
+    else if (after?.sheet) acts.push(button('Do the worksheet', then(after.sheet), true), after.next ? button(nextLabel, then(after.next)) : button('Not now', onClose));
     else if (after?.next) acts.push(button(nextLabel, then(after.next), true), button('Try again', again));
     else if (spec.kind === 'review') acts.push(button('Continue', onClose, true));
     else if (spec.kind === 'lecture') acts.push(button('Done', onClose, true), button('Try again', again));

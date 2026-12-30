@@ -1,20 +1,9 @@
-import sheets from './worksheets.json';
 import lectures from './lectures.json';
 import quiz from './quiz.json';
-import aiml from './aiml.json';
 import channel from './channel.json';
 import reads from './reads.json';
 
-/* ---------- worksheets ---------- */
 export type Video = { id: string; title: string; label?: string };
-export type Sheet = { id: string; no: string; title: string; text: string; pages: string[]; pdf: string; videos: Video[] };
-export type Module = { id: string; title: string; art: string; hue: string; sheets: Sheet[] };
-export const MODULES = sheets.modules as Module[];
-export const SHEETS = MODULES.flatMap((m) => m.sheets);
-export const TOTAL = SHEETS.length;
-export const BOOK = sheets.book;
-export const moduleOf = (id: string) => MODULES.find((m) => m.sheets.some((s) => s.id === id))!;
-export const sheetById = (id: string) => SHEETS.find((s) => s.id === id);
 
 /* ---------- lectures ---------- */
 type RawList = { id: string; t: string; d: string; q: string[]; n: number; v: string[]; s?: [string, number[]][] };
@@ -98,10 +87,11 @@ export function question(id: string): Question | null {
   return x ? { id, text: x[0], options: x.slice(1, 5), why: x[5] } : null;
 }
 
-/* ---------- the two courses on the class dashboard ---------- */
+/* ---------- the class dashboard: one class per subject, one worksheet per session ---------- */
 export type ClassSheet = { id: string; no: string; title: string; module: number; videos: Video[] };
-export type ClassCourse = { key: 'cv' | 'aiml'; name: string; short: string; modules: string[]; sheets: ClassSheet[] };
-export const CLASS_COURSES: ClassCourse[] = [
-  { key: 'cv', name: 'Computer Vision', short: 'Vision', modules: MODULES.map((m) => m.title), sheets: MODULES.flatMap((m, i) => m.sheets.map((s) => ({ id: s.id, no: s.no, title: s.title, module: i + 1, videos: s.videos }))) },
-  { key: 'aiml', name: 'AI and ML', short: 'AI & ML', modules: aiml.modules as string[], sheets: aiml.course as ClassSheet[] }
-];
+export type ClassCourse = { key: string; name: string; modules: string[]; sheets: ClassSheet[] };
+export const CLASS_COURSES: ClassCourse[] = CATS.map((cat) => {
+  const list = COURSES.filter((c) => c.cat === cat.id), sheets = new Map<string, ClassSheet>();
+  list.forEach((c, i) => c.parts.flatMap((p) => p.ids).forEach((id) => { if (!sheets.has(id)) sheets.set(id, { id, no: String(sheets.size + 1), title: lecture(id).title, module: i + 1, videos: versions(id) }); }));
+  return { key: cat.id, name: cat.title, modules: list.map((c) => c.title), sheets: [...sheets.values()] };
+});

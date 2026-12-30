@@ -37,7 +37,7 @@ export function PlanSheet({ onClose }: { onClose: () => void }) {
       <Ember size="lg" mood={on ? 'fire' : 'happy'} />
       <h2>{on ? 'Full practice is open' : 'Full practice'}</h2>
       {on ? <p>Every quiz and worksheet is yours.</p> : <>
-        <ul className="offer-l"><li>Quizzes for every lecture</li><li>All worksheets and PDFs</li><li>The whole Practice Book</li></ul>
+        <ul className="offer-l"><li>Quizzes for every lecture</li><li>A one-page worksheet for every lecture</li></ul>
         <p>Every video is free, always. So is half of the practice.</p>
         {PLAN_PRICE && <p className="offer-p">{PLAN_PRICE}</p>}
       </>}

@@ -8,7 +8,7 @@ export function Privacy() {
         <h2>What is stored</h2>
         <ul>
           <li>The <strong>name</strong> you type, and your <strong>email</strong> if you add one.</li>
-          <li>The worksheets you <strong>tick as done</strong>, and when.</li>
+          <li>The worksheets you <strong>mark as done</strong>, and when.</li>
           <li>Your <strong>lectures, likes, quiz scores and first answers</strong>, and the questions to practise again.</li>
           <li>Whether you <strong>subscribed</strong> here.</li>
           <li>Your <strong>comments, messages, nickname and colour</strong>.</li>

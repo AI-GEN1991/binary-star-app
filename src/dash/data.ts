@@ -1,4 +1,4 @@
-import { CLASS_COURSES, ClassCourse, ClassSheet, isLecture, lecture } from '../data/content';
+import { CLASS_COURSES, ClassCourse, ClassSheet } from '../data/content';
 import type { DB, User } from '../lib/store';
 import { DAY } from '../lib/util';
 
@@ -6,16 +6,11 @@ export type Student = { u: User; uid: string; name: string; email: string; doneI
 export type Class = { course: ClassCourse; total: number; students: Student[]; videoTitle: (id: string) => string | null };
 
 export const courseByKey = (k?: string) => CLASS_COURSES.find((c) => c.key === k) || CLASS_COURSES[0];
-/** This app is the Vision course, so a student counts there unless everything they did belongs to AI & ML. */
-function takes(u: User, c: ClassCourse) {
-  const active = (x: ClassCourse) => x.sheets.some((s) => u.done[s.id] || s.videos.some((v) => u.reacts['v_' + v.id]));
-  return active(c) || (c.key === 'cv' && !active(CLASS_COURSES[1]));
-}
 export function classOf(d: DB, course: ClassCourse): Class {
   const ids = new Set(course.sheets.map((s) => s.id)), videos = new Map(course.sheets.flatMap((s) => s.videos.map((v) => [v.id, v.title] as const)));
-  const videoTitle = (id: string) => videos.get(id) ?? (course.key === 'cv' && isLecture(id) ? lecture(id).title : null);
+  const videoTitle = (id: string) => videos.get(id) ?? null;
   const from = new Date().setHours(0, 0, 0, 0) - 6 * DAY;             // today and the six days before, as in the chart
-  const students = Object.values(d.users).filter((u) => u.role === 'student' && takes(u, course)).map((u): Student => {
+  const students = Object.values(d.users).filter((u) => u.role === 'student').map((u): Student => {
     const doneIds = Object.keys(u.done).filter((k) => ids.has(k)), at = doneIds.map((k) => u.done[k]);
     return { u, uid: u.uid, name: u.name, email: u.email, doneIds, n: doneIds.length, week: at.filter((t) => t >= from).length, lastDone: Math.max(0, ...at), seen: u.seen,
       likes: Object.keys(u.reacts).filter((k) => k.startsWith('v_') && videoTitle(k.slice(2))).length, sub: !!u.reacts.channel };
