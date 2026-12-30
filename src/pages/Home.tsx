@@ -31,7 +31,7 @@ export function Home({ me }: { me: User }) {
           </div>
         </section>
       )}
-      {!next && !full && <section className="pbook"><div><h2>Ready for more?</h2><p>Full practice opens the rest of the worksheets and quizzes.</p></div><button type="button" className="btn btn-solid" onClick={app.askPlan}>See Full practice</button></section>}
+      {!next && !full && <section className="pbook"><div><h2>Ready for more?</h2><p>Full practice opens the rest of the worksheets.</p></div><button type="button" className="btn btn-solid" onClick={app.askPlan}>See Full practice</button></section>}
       <div className="also">
         <a className="pick" href="#/reels"><Cover art="film" hue="computer-vision" /><b><small>First, a Short</small><span>A minute to get the idea</span></b></a>
         <a className="pick" href={course ? `#/course/${course.id}/${vid}` : '#/lectures'}><Cover art={course ? artOf(course.id) : 'net'} hue={course ? course.cat : 'deep-learning'} /><b><small>Then a lecture</small><span>{vid ? lecture(vid).title : 'Pick your first lecture'}</span></b></a>

@@ -12,6 +12,10 @@ export const MENTOR_ENTRY = import.meta.env.DEV;
 export const YOUTUBE_URL = 'https://www.youtube.com/@91_ashu';
 export const INSTAGRAM_URL = '';
 
+/* Nothing in the app is paid. Set this to true to sell the second half of the practice as "Full practice",
+   once real sign-in and payment are ready. */
+export const PAID_PRACTICE: boolean = false;
+
 /* Full practice: the price as people should read it, and a payment page (Razorpay, Instamojo or similar).
    While they are empty, students ask for access and the mentor opens it on the class dashboard. */
 export const PLAN_PRICE = '';

@@ -10,23 +10,24 @@ import { Modal } from './Modal';
 import { SocialLinks } from './Social';
 import { pauseVideos } from './YouTube';
 
-/** The free step after three videos. It is a membership of this app; following on YouTube stays optional. */
+/** The free step after the first session. It is a membership of this app; following on YouTube stays optional. */
 export function JoinSheet({ onClose, then }: { onClose: () => void; then?: () => void }) {
   const db = useDB(), me = meOf(db), app = useApp(), on = joined(db);
   useEffect(() => { pauseVideos(); }, []);
   return (
     <Modal className="sheet offer" label="Subscribe" onClose={onClose}><div className="sheet-b">
       <Ember size="lg" mood={on ? 'fire' : 'happy'} />
-      <h2>{on ? 'You’re in!' : 'Three videos in. Nice start!'}</h2>
-      <p>{on ? 'Your practice is open. Take it one small step at a time.' : 'Subscribe once to keep your quizzes and worksheets going. It’s free, and videos stay open either way.'}</p>
+      <h2>{on ? 'You’re in!' : 'Unlock everything'}</h2>
+      <p>{on ? 'Your practice is open. Take it one small step at a time.' : 'Subscribe once and every quiz and worksheet opens. It’s free, and videos stay open either way.'}</p>
       {on ? <button type="button" className="btn btn-solid" onClick={() => { onClose(); if (then) setTimeout(then); }}>Continue</button>
         : <button type="button" className="btn btn-solid" onClick={(e) => { if (!me) { app.askProfile(); return; }      // the sheet comes back once there is a name
           burst(e.currentTarget, 'like', 40); setReact('channel', true); }}>{me ? 'Subscribe for free' : 'Choose a name to subscribe'}</button>}
+      {!on && <button type="button" className="txt" onClick={onClose}>Not now</button>}
       <p className="offer-n">Want more? Find the channel here too, if you like.</p><SocialLinks />
     </div></Modal>
   );
 }
-/** Full practice: the second half of every series. The videos themselves are never sold. */
+/** Full practice: the second half of every series, only while PAID_PRACTICE is on. The videos themselves are never sold. */
 export function PlanSheet({ onClose }: { onClose: () => void }) {
   const db = useDB(), me = meOf(db), app = useApp(), on = hasPlan(db), asked = !!me?.asked;
   useEffect(() => { pauseVideos(); }, []);

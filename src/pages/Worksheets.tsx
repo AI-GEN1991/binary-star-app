@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MODULES, Module, SHEETS, Sheet, moduleOf } from '../data/content';
 import { FREE_SHEETS, hasPlan, sheetAccess } from '../lib/access';
+import { videoStatus } from '../lib/learn';
+import { Seen } from '../ui/Seen';
 import { setDone } from '../lib/actions';
 import { go, keep, kept, useKept } from '../lib/router';
 import { getDB, meOf, useDB, User } from '../lib/store';
@@ -52,6 +54,7 @@ export function Worksheets({ me, quiet }: { me: User; quiet: boolean }) {
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCheer(null), 7800);
   }
+  const seen = (s: Sheet) => s.videos.every((v) => videoStatus(me.learn, v.id) === 'Watched');
   const row = (s: Sheet, m: Module) => {
     const done = !!me.done[s.id], access = sheetAccess(db, s.id);
     return (
@@ -60,12 +63,13 @@ export function Worksheets({ me, quiet }: { me: User; quiet: boolean }) {
         <div className="ws-main"><h3>{s.title}</h3><p>{s.text}</p></div>
         <div className="ws-actions">
           {access === 'plan' ? <button type="button" className="btn" aria-label={'Full practice worksheet: ' + s.title} onClick={app.askPlan}>{Icon.lock}Unlock</button>
+            : access === 'join' ? <button type="button" className="btn" aria-label={'Unlock with free Subscribe: ' + s.title} onClick={() => go('/view/' + s.id)}>{Icon.lock}Unlock</button>
             : <button type="button" className="btn btn-solid" aria-label={'Open worksheet: ' + s.title} onClick={() => go('/view/' + s.id)}>{Icon.sheet}Open</button>}
-          {s.videos.length ? <button type="button" className="btn" aria-expanded={playing === s.id} aria-label={'Watch lecture: ' + s.title} onClick={() => setPlaying(playing === s.id ? '' : s.id)}>{Icon.play}Watch{s.videos.length > 1 && ` (${s.videos.length})`}</button>
+          {s.videos.length ? <button type="button" className="btn" aria-expanded={playing === s.id} aria-label={(seen(s) ? 'Watched, watch again: ' : 'Watch lecture: ') + s.title} onClick={() => setPlaying(playing === s.id ? '' : s.id)}>{seen(s) ? <Seen /> : <>{Icon.play}Watch{s.videos.length > 1 && ` (${s.videos.length})`}</>}</button>
             : <span className="btn novideo">{Icon.play}Video soon</span>}
-          {(access !== 'plan' || done) && <button type="button" className="btn done" aria-pressed={done} aria-label={(done ? 'Done: ' : 'Mark done: ') + s.title} onClick={() => tick(s)}><DoneBox /><span className="t">{done ? 'Done' : 'Mark done'}</span></button>}
+          {(access === 'open' || done) && <button type="button" className="btn done" aria-pressed={done} aria-label={(done ? 'Done: ' : 'Mark done: ') + s.title} onClick={() => tick(s)}><DoneBox /><span className="t">{done ? 'Done' : 'Mark done'}</span></button>}
         </div>
-        {playing === s.id && <Player videos={s.videos} showTitle line={line} say={say} onEnd={() => (me.done[s.id] || access === 'plan' ? say(access === 'plan' ? 'Lecture done!' : 'Lecture done! You already finished this one.', 'fire', 8000)
+        {playing === s.id && <Player videos={s.videos} showTitle line={line} say={say} onEnd={() => (me.done[s.id] || access !== 'open' ? say(access !== 'open' ? 'Lecture done!' : 'Lecture done! You already finished this one.', 'fire', 8000)
           : say('Lecture done! Now try the worksheet.', 'fire', 14000, <button type="button" className="row-next" onClick={() => go('/view/' + s.id)}>Open worksheet →</button>))} />}
         {cheer?.id === s.id && <div className="row-buddy" role="status"><div className="px-bubble row-say"><span>{cheer.text}</span>{next && nextButton(next)}</div><Ember size="sm" pip mood="fire" /></div>}
       </li>
@@ -93,7 +97,7 @@ export function Worksheets({ me, quiet }: { me: User; quiet: boolean }) {
           </section>
         );
       })}
-      {!narrowed && <section className="pbook"><div><h2>Practice Book</h2><p>All practice sets in one place.</p></div><button type="button" className="btn btn-solid" onClick={() => go('/view/practice')}>{sheetAccess(db, 'practice') === 'plan' ? 'See Full practice' : 'Open the book'}</button></section>}
+      {!narrowed && <section className="pbook"><div><h2>Practice Book</h2><p>All practice sets in one place.</p></div><button type="button" className="btn btn-solid" onClick={() => go('/view/practice')}>{{ plan: 'See Full practice', join: <>{Icon.lock}Unlock</>, open: 'Open the book' }[sheetAccess(db, 'practice')]}</button></section>}
       {wide && !quiet && next && next !== SHEETS[0] && !playing && !cheer && <Flyer next={`Next: ${next.no} ${next.title}`} onNext={() => jumpTo(next.id)} />}
     </main>
   );

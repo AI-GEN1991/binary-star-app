@@ -2,12 +2,22 @@
    - recalling an answer teaches more than seeing it again, so every lecture ends in questions;
    - spacing helps, so a missed question comes back after 1 day, then 3, then 7;
    - small steps with the end in sight get finished, so there is one next step at a time. */
-import { COURSES, Course, Part, isReel, lecture, question, questionsOf, reelOf, seconds, sessionOf, courseById } from '../data/content';
+import { COURSES, Course, Part, isLecture, isReel, lecture, question, questionsOf, reelOf, seconds, sessionOf, courseById, versions } from '../data/content';
 import type { Answer, Learn } from './store';
 import { dayNo } from './util';
 
 export const GAPS = [1, 3, 7];
 export const isDone = (l: Learn, vid: string) => !!(l.trail[vid] || l.best[vid]);
+
+export type Status = '' | 'Started' | 'Watched';
+/** What the list says about a session, whichever of its versions was played. */
+export const sessionStatus = (l: Learn, vid: string): Status => (!l.seen.includes(vid) ? '' : l.trail[vid] ? 'Watched' : 'Started');
+/** What one video or Short says about itself. */
+export function videoStatus(l: Learn, vid: string): Status {
+  if (l.plays[vid] === 2) return 'Watched';
+  const only = !isLecture(vid) || versions(vid).length === 1 && sessionOf(vid) === vid;       // nothing else shares its session
+  return only && sessionStatus(l, vid) || (l.plays[vid] ? 'Started' : '');
+}
 
 export type Next = { part: Part; index: number; vid: string };
 export type Progress = { done: number; all: number; next: Next | null };

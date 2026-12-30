@@ -6,6 +6,7 @@ export type Answer = { id: string; ok: boolean; q: string; a: string };
 export type Learn = {
   trail: Record<string, 1>;                    // lectures reached
   seen: string[];                              // lectures played, in order
+  plays: Record<string, 1 | 2>;                // each video or Short: 1 started, 2 played to the end
   best: Record<string, [number, number]>;      // quiz key -> [right first time, questions]
   mem: Record<string, [number, number]>;       // missed question -> [step, day it comes back]
   pace: Record<string, number[]>;              // course -> last three lecture-quiz scores
@@ -29,7 +30,7 @@ export type DB = {
 };
 
 const KEY = 'bs-app';
-export const freshLearn = (): Learn => ({ trail: {}, seen: [], best: {}, mem: {}, pace: {}, day: null, last: '', met: false, told: false });
+export const freshLearn = (): Learn => ({ trail: {}, seen: [], plays: {}, best: {}, mem: {}, pace: {}, day: null, last: '', met: false, told: false });
 export const emptyDB = (): DB => ({ v: 1, me: null, users: {}, guest: freshLearn(), comments: [], messages: [], results: [], nicks: {}, blocked: [], read: {} });
 
 function load(): DB {

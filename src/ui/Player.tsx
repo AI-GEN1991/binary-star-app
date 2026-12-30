@@ -1,12 +1,14 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import type { Video } from '../data/content';
-import { watched } from '../lib/actions';
-import { useDB, meOf } from '../lib/store';
+import { ended, watched } from '../lib/actions';
+import { videoStatus } from '../lib/learn';
+import { learnOf, useDB, meOf } from '../lib/store';
 import { useApp } from './app-context';
 import { Comments } from './Comments';
 import { Ember, Mood } from './Ember';
 import { Icon } from './icons';
 import { Like, Subscribe } from './Reactions';
+import { Seen } from './Seen';
 import { ENDED, PLAYING, YouTube } from './YouTube';
 
 export type Line = { text: string; mood: Mood; extra?: ReactNode; n: number };
@@ -26,16 +28,17 @@ export function useSay(): [Line, Say] {
 
 export function Player({ videos, autoplay, showTitle, line, say, onStart, onEnd, children }:
   { videos: Video[]; autoplay?: boolean; showTitle?: boolean; line: Line; say: Say; onStart?: () => void; onEnd: (vid: string) => void; children?: ReactNode }) {
-  const [i, setI] = useState(0), [talk, setTalk] = useState(false), frame = useRef<HTMLDivElement>(null), v = videos[i], db = useDB(), app = useApp();
+  const [i, setI] = useState(0), [talk, setTalk] = useState(false), frame = useRef<HTMLDivElement>(null), v = videos[i], db = useDB(), app = useApp(), l = learnOf(db), seen = (id: string) => videoStatus(l, id) === 'Watched';
   const count = db.comments.filter((c) => c.vid === v.id).length;
   useEffect(() => { say('I’ll wait here. Enjoy the lecture!'); }, [say]);
   return (
     <div className="player has-perch">
       <div className="perch">{line.text && <div className="px-bubble perch-say" role="status"><span>{line.text}</span>{line.extra}</div>}<Ember size="sm" mood={line.mood} tick={line.n} /></div>
-      {videos.length > 1 && <div className="player-tabs" role="tablist" aria-label="Versions">{videos.map((x, k) => <button type="button" role="tab" key={x.id} aria-selected={k === i} onClick={() => setI(k)}>{x.label || 'Lecture ' + (k + 1)}</button>)}</div>}
-      <div className="frame" ref={frame}><YouTube id={v.id} title={v.title} autoplay={autoplay} onState={(s) => { if (s === PLAYING) { watched(v.id); say(''); onStart?.(); } if (s === ENDED) { if (v.label === 'Short' && videos[i + 1]?.label === 'Lecture') { setI(i + 1); say('That was the idea. Now the lecture!', 'happy'); } else onEnd(v.id); } }} /></div>
+      {videos.length > 1 && <div className="player-tabs" role="tablist" aria-label="Versions">{videos.map((x, k) => <button type="button" role="tab" key={x.id} aria-selected={k === i} onClick={() => setI(k)}>{x.label || 'Lecture ' + (k + 1)}{seen(x.id) && <Seen mark />}</button>)}</div>}
+      <div className="frame" ref={frame}><YouTube id={v.id} title={v.title} autoplay={autoplay} onState={(s) => { if (s === PLAYING) { watched(v.id); say(''); onStart?.(); } if (s === ENDED) { ended(v.id); if (v.label === 'Short' && videos[i + 1]?.label === 'Lecture') { setI(i + 1); say('That was the idea. Now the lecture!', 'happy'); } else onEnd(v.id); } }} /></div>
       <div className="player-foot">
         {showTitle && <strong>{v.title}</strong>}
+        {seen(v.id) && <Seen />}
         <span className="yt-links">
           <Like vid={v.id} onSaved={(on) => on && say('Thank you!', 'fire')} />
           <Subscribe onSaved={(on) => on && say('Welcome to the crew!', 'fire')} />

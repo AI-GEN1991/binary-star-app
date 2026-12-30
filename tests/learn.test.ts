@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CHANNEL_VIDEOS, COURSES, MODULES, SHEETS, isReel, question, questionsOf, reelOf, sessionOf, versions } from '../src/data/content';
-import { due, eachTakes, pace, progress, progressMap, reelGroups, remember, shorter, todayStep, upNext } from '../src/lib/learn';
-import { FREE_SESSIONS, FREE_SHEETS, half, practice, sheetAccess, TRY_VIDEOS } from '../src/lib/access';
+import { CHANNEL_VIDEOS, COURSES, SHEETS, isReel, question, questionsOf, reelOf, sessionOf, versions } from '../src/data/content';
+import { due, eachTakes, pace, progress, progressMap, reelGroups, remember, sessionStatus, shorter, todayStep, upNext, videoStatus } from '../src/lib/learn';
+import { FREE_SESSIONS, FREE_SHEETS, half, partPractice, practice, sheetAccess } from '../src/lib/access';
 import { freeNicks, NICK_A, NICK_B, ranking } from '../src/lib/board';
 import { emptyDB, freshLearn, User } from '../src/lib/store';
 import { monday } from '../src/lib/util';
@@ -46,30 +46,44 @@ describe('every session', () => {
   });
   it('ends with its own three questions', () => COURSES.forEach((c) => c.parts.forEach((part) => part.ids.forEach((vid) => expect(new Set(pickQuestions({ kind: 'lecture', vid, part, course: c }).map((q) => q.id)).size, vid).toBe(3)))));
 });
-describe('free and paid', () => {
-  const sessions = [...new Set(COURSES.flatMap((c) => c.ids))], free = [...FREE_SESSIONS], paid = sessions.filter((v) => !FREE_SESSIONS.has(v));
+describe('watched status', () => {
+  const all = [...new Set(COURSES.flatMap((c) => c.ids))], two = all.find((v) => !isReel(v) && reelOf(v))!, lone = all.find((v) => versions(v).length === 1)!;
+  it('keeps the Short and its lecture apart', () => {
+    const l = freshLearn(); l.plays[reelOf(two)!] = 2; l.plays[two] = 1; l.seen = [two];
+    expect(videoStatus(l, reelOf(two)!)).toBe('Watched'); expect(videoStatus(l, two)).toBe('Started'); expect(sessionStatus(l, two)).toBe('Started');
+    l.trail[two] = 1; expect(sessionStatus(l, two)).toBe('Watched');
+  });
+  it('knows videos watched before this was saved, and never counts a quiz alone', () => {
+    const l = freshLearn(); l.trail[lone] = 1; expect(videoStatus(l, lone)).toBe(''); expect(sessionStatus(l, lone)).toBe('');
+    l.seen = [lone]; expect(videoStatus(l, lone)).toBe('Watched'); expect(videoStatus(l, 'not-in-a-course')).toBe('');
+  });
+});
+describe('one session open, the rest after Subscribe', () => {
+  const sessions = [...new Set(COURSES.flatMap((c) => c.ids))], ids = [...SHEETS.map((s) => s.id), 'practice'];
   const db = (more: Partial<User> = {}, seen: string[] = []) => { const d = emptyDB(); d.users.a = { ...user('a'), ...more }; d.users.a.learn.seen = seen; d.me = 'a'; return d; };
-  it('keeps half free, and every series starts free', () => {
-    expect(Math.abs(free.length / sessions.length - 0.5)).toBeLessThan(0.01);
+  const member = { reacts: { channel: true } as never };
+  it('opens only the first session watched, and only the first worksheet', () => {
+    const d = db({}, [sessions[4], sessions[9]]);
+    expect(sessions.filter((v) => practice(d, v) === 'open')).toEqual([sessions[4]]);
+    expect(sessions.filter((v) => practice(d, v) === 'join')).toHaveLength(sessions.length - 1);
+    expect(ids.filter((s) => sheetAccess(d, s) === 'open')).toEqual([SHEETS[0].id]);
+    expect(partPractice(d)).toBe('join');
+  });
+  it('lets a newcomer start anywhere, and counts a quiz solved without the video', () => {
+    expect(practice(db(), sessions[7])).toBe('open');
+    const d = db(); d.users.a.learn.best = { 'PLx.0': [1, 3], [sessions[2]]: [3, 3] };
+    expect(practice(d, sessions[2])).toBe('open'); expect(practice(d, sessions[3])).toBe('join');
+  });
+  it('opens everything to a subscriber and the mentor; nothing is paid', () => {
+    for (const d of [db(member, sessions.slice(0, 5)), db({ role: 'mentor' }, sessions.slice(0, 5))]) {
+      expect(sessions.every((v) => practice(d, v) === 'open')).toBe(true); expect(ids.every((s) => sheetAccess(d, s) === 'open')).toBe(true); expect(partPractice(d)).toBe('open');
+    }
+  });
+  it('keeps an even split ready in case half is sold later', () => {
+    expect(Math.abs(FREE_SESSIONS.size / sessions.length - 0.5)).toBeLessThan(0.01);
     expect(Math.abs(FREE_SHEETS.size / SHEETS.length - 0.5)).toBeLessThan(0.03);
-    MODULES.forEach((m) => expect(FREE_SHEETS.has(m.sheets[0].id)).toBe(true));
     COURSES.forEach((c) => expect(c.ids.some((v) => FREE_SESSIONS.has(v)), c.title).toBe(true));
     expect([...half([['a', 'b'], ['a', 'c', 'd']])]).toEqual(['a', 'c']);
-  });
-  it('asks for Subscribe after three videos, but keeps those three open', () => {
-    const seen = free.slice(0, TRY_VIDEOS);
-    expect(practice(db(), free[5])).toBe('open');
-    expect(practice(db({}, seen.slice(0, 2)), free[5])).toBe('open');
-    expect(practice(db({}, seen), free[5])).toBe('join');
-    expect(practice(db({}, seen), seen[0])).toBe('open');
-    expect(practice(db({ reacts: { channel: true } as never }, seen), free[5])).toBe('open');
-    expect(sheetAccess(db({}, seen), [...FREE_SHEETS][0])).toBe('join');
-  });
-  it('opens the second half with Full practice or for the mentor', () => {
-    expect(practice(db({ reacts: { channel: true } as never }), paid[0])).toBe('plan');
-    expect(practice(db({ plan: 1 }, free.slice(0, 5)), paid[0])).toBe('open');
-    expect(practice(db({ role: 'mentor' }), paid[0])).toBe('open');
-    expect(sheetAccess(db(), 'practice')).toBe('plan'); expect(sheetAccess(db({ plan: 1 }), 'practice')).toBe('open');
   });
 });
 describe('learning path', () => {

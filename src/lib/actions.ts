@@ -14,7 +14,7 @@ export function enter(uid: string) {
     d.me = uid; u.seen = Date.now();
     if (u.role === 'student') {                         // keep the steps taken before choosing a profile
       const g = d.guest, l = u.learn;
-      l.trail = { ...g.trail, ...l.trail }; l.seen = [...new Set([...l.seen, ...g.seen])]; l.mem = { ...g.mem, ...l.mem }; l.pace = { ...g.pace, ...l.pace }; l.best = { ...g.best, ...l.best };
+      l.trail = { ...g.trail, ...l.trail }; for (const [v, p] of Object.entries(g.plays)) if (p > (l.plays[v] || 0)) l.plays[v] = p; l.seen = [...new Set([...l.seen, ...g.seen])]; l.mem = { ...g.mem, ...l.mem }; l.pace = { ...g.pace, ...l.pace }; l.best = { ...g.best, ...l.best };
       l.day ??= g.day; l.last ||= g.last; l.met ||= g.met;
       d.guest = freshLearn();
     }
@@ -41,7 +41,6 @@ export const touch = () => update((d) => { const u = meOf(d); if (u) u.seen = Da
 /* ---------- worksheets, likes, comments, messages ---------- */
 export const setDone = (id: string, on: boolean) => update((d) => { const u = meOf(d); if (!u) return; if (on) u.done[id] = Date.now(); else delete u.done[id]; });
 export const setReact = (key: string, on: boolean) => update((d) => { const u = meOf(d); if (!u) return; if (on) u.reacts[key] = Date.now(); else delete u.reacts[key]; });
-export const likes = (d: DB, vid: string) => Object.values(d.users).filter((u) => u.reacts['v_' + vid]).length;
 export const addComment = (vid: string, text: string) => update((d) => { const u = meOf(d); if (u) d.comments.push({ id: newId(), vid, uid: u.uid, name: u.name, text: text.slice(0, 500), at: Date.now() }); });
 export const removeComment = (id: string) => update((d) => { d.comments = d.comments.filter((c) => c.id !== id); });
 export const addMessage = (topic: string, text: string) => update((d) => { const u = meOf(d); if (u) d.messages.push({ id: newId(), uid: u.uid, name: u.name, email: u.email, topic, text: text.slice(0, 2000), at: Date.now() }); });
@@ -58,7 +57,9 @@ export const removeNick = (uid: string) => update((d) => { d.blocked.push(d.nick
 /* ---------- lectures and quizzes ---------- */
 export const visit = (vid: string) => learn((l) => { l.trail[sessionOf(vid)] = 1; });
 /** A video started playing. Its short and music versions count as the same lecture. */
-export const watched = (vid: string) => { const s = sessionOf(vid); if (!learnOf(getDB()).seen.includes(s)) learn((l) => { l.seen.push(s); }); };
+export const watched = (vid: string) => { const s = sessionOf(vid), now = learnOf(getDB()); if (!now.plays[vid] || !now.seen.includes(s)) learn((l) => { l.plays[vid] ??= 1; if (!l.seen.includes(s)) l.seen.push(s); }); };
+/** A video played to its end. */
+export const ended = (vid: string) => { if (learnOf(getDB()).plays[vid] !== 2) learn((l) => { l.plays[vid] = 2; }); };
 export const met = () => { if (!learnOf(getDB()).met) learn((l) => { l.met = true; }); };
 export const opened = (course: string) => learn((l) => { l.last = course; l.met = true; });
 export const told = () => learn((l) => { l.told = true; });

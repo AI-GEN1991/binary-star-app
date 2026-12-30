@@ -1,3 +1,4 @@
+import { PAID_PRACTICE } from '../config';
 import { deleteMe, leave } from '../lib/actions';
 import { go } from '../lib/router';
 import { User } from '../lib/store';
@@ -19,7 +20,7 @@ export function You({ me }: { me: User }) {
       <div className="links">
         {mentor && <a href="#/class">Class dashboard</a>}
         <button type="button" onClick={app.pickColour}>{Icon.colour}Colour<small>{hue[1]}</small></button>
-        {!mentor && <button type="button" onClick={app.askPlan}>Full practice<small>{me.plan ? 'Open' : me.asked ? 'Asked' : 'See what’s inside'}</small></button>}
+        {PAID_PRACTICE && !mentor && <button type="button" onClick={app.askPlan}>Full practice<small>{me.plan ? 'Open' : me.asked ? 'Asked' : 'See what’s inside'}</small></button>}
         {SOCIAL.map(([k, name, url]) => <a key={k} href={url} target="_blank" rel="noopener">{name}</a>)}
         <a href="#/contact">Contact us</a>
         <a href="#/privacy">Privacy</a>

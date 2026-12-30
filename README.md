@@ -3,15 +3,13 @@
 React version of the Binary Star site: worksheets, lectures with quizzes, Reels, leaderboard and the class dashboard.
 Everything a person does is saved in their own browser. There is no server, no sign-in service and no Google Sheet.
 
-## Free and paid
+## What is open
 
-- **Videos are always free and never locked.** YouTube's rules do not allow a paid step or a "subscribe first" step in front of an embedded video.
-- **Practice** (quizzes, worksheets, PDFs) is free for the first half of every series. The second half and the Practice Book are "Full practice".
-- **After three videos** practice also asks for Subscribe. That is a free membership of this app, not of the YouTube channel.
-- The rules are in `src/lib/access.ts`. Set the price, the payment page and the Instagram link in `src/config.ts`.
-- A payment page cannot tell this app that someone paid, because there is no server. The student taps "I have paid" and emails the mentor, but nobody can open Full practice in the published app until there is real sign-in (see below).
-- The dashboard only reaches students **in the same browser**. Opening Full practice on a student's own phone needs the shared database described below.
-- Files in `public` can be opened by anyone who knows their address. Selling them for real needs a server with sign-in.
+- **Nothing is paid.** Videos and Shorts always play. YouTube's rules do not allow a paid step or a "subscribe first" step in front of an embedded video.
+- **Before Subscribe:** the quiz of the first session someone watches, and the first worksheet, are open. Every other quiz, worksheet and PDF shows a lock.
+- **Subscribe** opens everything. It is a free membership of this app, not of the YouTube channel.
+- The rules are in `src/lib/access.ts`. The Instagram link is in `src/config.ts`.
+- To sell half of the practice later, set `PAID_PRACTICE` to `true` in `src/config.ts`. That first needs a server with sign-in: files in `public` can be opened by anyone who knows their address.
 
 ## Run it
 
@@ -37,7 +35,6 @@ All paths are relative and pages use `#` addresses, so it works at any address, 
 
 - Each device has its own data. The mentor's dashboard shows students who used the same browser, not a whole class across devices.
 - Profiles have no password, so the published app has no "I am the mentor" button. It appears only with `npm run dev` (`MENTOR_ENTRY` in `src/config.ts`).
-- So nobody can open Full practice in the published app yet. That needs the shared database and sign-in below.
 - To share one class across devices, connect `src/lib/store.ts` and `src/lib/actions.ts` to a database and add real sign-in. Pages only use those two files to read and change data.
 
 ## Where things are

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { isLecture, isReel, lecture, question, questionsOf } from '../data/content';
-import { met, recall, saveResult, visit, watched } from '../lib/actions';
+import { ended, met, recall, saveResult, visit, watched } from '../lib/actions';
 import { practice } from '../lib/access';
-import { reelGroups } from '../lib/learn';
+import { reelGroups, videoStatus } from '../lib/learn';
 import { go } from '../lib/router';
 import { getDB, learnOf, useDB } from '../lib/store';
 import { newId, shuffle, smooth } from '../lib/util';
@@ -10,6 +10,7 @@ import { useApp } from '../ui/app-context';
 import { Ember, Mood } from '../ui/Ember';
 import { Modal } from '../ui/Modal';
 import { Like } from '../ui/Reactions';
+import { Seen } from '../ui/Seen';
 import { ENDED, PLAYING, YouTube } from '../ui/YouTube';
 import { QuestionCard, resetStreak } from './QuestionCard';
 import { Trail } from './signs';
@@ -86,15 +87,15 @@ function Feed({ want, onSolved, onClose }: { want: string; onSolved: () => void;
         const title = lecture(v).title.replace(/ #Shorts$/, ''), access = practice(db, v);
         if (!ask) return (
           <section className="reel" key={i} data-i={i} aria-label={title}>
-            <div className="reel-v">{at === i && <YouTube id={v} title={title} autoplay onState={(s) => { if (s === PLAYING) watched(v); if (s === ENDED) { visit(v); if (i < end) to(i + 1); } }} />}</div>
-            <div className="reel-p"><h2>{title}</h2><div className="reel-b"><span className="yt-links"><Like vid={v} /></span><button type="button" className="btn btn-solid" onClick={() => to(i + 1)}>{access === 'plan' ? 'Next' : 'Quiz me'}</button></div></div>
+            <div className="reel-v">{at === i && <YouTube id={v} title={title} autoplay onState={(s) => { if (s === PLAYING) watched(v); if (s === ENDED) { ended(v); visit(v); if (i < end) to(i + 1); } }} />}</div>
+            <div className="reel-p"><h2>{title}</h2>{videoStatus(learnOf(db), v) === 'Watched' && <Seen />}<div className="reel-b"><span className="yt-links"><Like vid={v} /></span><button type="button" className="btn btn-solid" onClick={() => to(i + 1)}>{access === 'open' ? 'Quiz me' : 'Next'}</button></div></div>
           </section>
         );
         const next = (solved: boolean) => <button type="button" className={'btn' + (solved ? ' btn-solid' : '')} onClick={() => to(i + 1)}>{i === end ? endName : solved ? 'Next reel' : 'Skip'}</button>;
         return (
           <section className="reel reel-q" key={i} data-i={i} aria-label="Question">
             {access === 'plan' ? <div className="qz-in"><Ember size="lg" mood="happy" /><h2 className="qz-q">Well watched!</h2><p className="qz-p">This question is part of Full practice. The videos stay free.</p><div className="reel-n"><button type="button" className="btn btn-solid" onClick={() => { visit(v); to(i + 1); }}>{i === end ? endName : 'Next reel'}</button></div><div className="reel-n"><button type="button" className="btn" onClick={app.askPlan}>See Full practice</button></div></div>
-              : access === 'join' ? <div className="qz-in"><Ember size="lg" mood="happy" /><h2 className="qz-q">Nice start!</h2><p className="qz-p">Subscribe once to keep the questions coming. It’s free, and the videos stay open.</p><div className="reel-n"><button type="button" className="btn btn-solid" onClick={() => app.askJoin()}>Subscribe for free</button></div><div className="reel-n">{next(false)}</div></div>
+              : access === 'join' ? <div className="qz-in"><Ember size="lg" mood="happy" /><h2 className="qz-q">Nice start!</h2><p className="qz-p">Subscribe once to unlock the questions. It’s free, and the videos stay open.</p><div className="reel-n"><button type="button" className="btn btn-solid" onClick={() => app.askJoin()}>Subscribe for free</button></div><div className="reel-n">{next(false)}</div></div>
               : seen.includes(i) && <Ask vid={v} keys={at === i} onSolved={(a) => { recall(a); visit(v); saveResult(run, 'Reels', [a]); onSolved(); }} next={next} />}
           </section>
         );
