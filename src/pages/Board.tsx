@@ -40,7 +40,7 @@ export function Board({ me }: { me: User }) {
     <section className="board" aria-labelledby="board-title">
       <div className="sec-h"><h2 id="board-title">Leaderboard</h2><div className="seg" role="group" aria-label="Leaderboard period"><button type="button" aria-pressed={by === 'week'} onClick={() => setBy('week')}>This week</button><button type="button" aria-pressed={by === 'all'} onClick={() => setBy('all')}>All time</button></div></div>
       {shown.length > 0 && <ol className="board-list">{shown.map(line)}{mine && !shown.includes(mine) && line(mine)}</ol>}
-      <p className="board-note">{!rows.length ? (by === 'week' ? 'Nobody has scored this week yet. Finish one worksheet to take first place.' : 'No scores yet.') : !nick ? '' : !mine ? 'Finish one worksheet to get on the board' + (by === 'week' ? ' this week.' : '.') : ahead ? `${ahead.s - mine.s + 1} more to pass ${ahead.nick}.` : 'You are in first place!'}</p>
+      <p className="board-note">{!rows.length ? (by === 'week' ? 'First place is open. One worksheet takes it.' : 'No scores yet.') : !nick ? '' : !mine ? 'Finish one worksheet to get on the board' + (by === 'week' ? ' this week.' : '.') : ahead ? `${ahead.s - mine.s + 1} more to pass ${ahead.nick}.` : 'You are in first place!'}</p>
       {me.role !== 'mentor' && (!nick || form) && (
         <form className="board-join" onSubmit={join}>
           {!nick && <p>Join with a nickname. Others see only your nickname and score, never your name or email.</p>}

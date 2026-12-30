@@ -115,4 +115,7 @@ export function scene(name: string): string[] {
   for (let y = 0; y < H; y++) for (let x = 0; x < W;) { const v = g[y * W + x]; let n = 1; while (x + n < W && g[y * W + x + n] === v) n++; if (v) d[v] += `M${x} ${y}h${n}v1h-${n}z`; x += n; }
   return (made[name] = d.slice(1));
 }
+/** A picture for a group of Shorts, from the words in its name. */
+const BY_WORD: [RegExp, string][] = [[/vision transformer/i, 'patches'], [/attention|gpt/i, 'attention'], [/word|language|meaning/i, 'words'], [/matri|linear/i, 'matrix'], [/vector/i, 'arrows'], [/chance|probab|statist/i, 'bell'], [/calculus|limits/i, 'area'], [/slope|optimizers$/i, 'slope'], [/steady|stable|activation/i, 'calm'], [/gradient|sgd|convex|one step/i, 'bowl'], [/filter|cnn|building/i, 'kernel'], [/corner/i, 'corners'], [/image/i, 'camera'], [/network|machines learn/i, 'net'], [/chart|data|information/i, 'steps'], [/wisely/i, 'maze'], [/classic|testing|predict/i, 'tree']];
+export const artFor = (title: string) => BY_WORD.find(([re]) => re.test(title))?.[1] || 'groups';
 export const artOf = (list: string) => BY_LIST[list] || 'groups';

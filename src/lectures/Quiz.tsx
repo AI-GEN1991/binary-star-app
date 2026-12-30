@@ -8,6 +8,7 @@ import { shorter } from '../lib/learn';
 import { newId, shuffle } from '../lib/util';
 import { useApp } from '../ui/app-context';
 import { Ember, Mood } from '../ui/Ember';
+import { Icon } from '../ui/icons';
 import { Modal } from '../ui/Modal';
 import { pauseVideos } from '../ui/YouTube';
 import { QuestionCard, resetStreak } from './QuestionCard';
@@ -70,13 +71,13 @@ export function Quiz({ spec, after, onClose }: { spec: QuizSpec; after?: AfterQu
   );
   else if (!end) view = (
     <div className="qz-in" ref={body}>
-      <div className="qz-head"><div><p className="qz-n">Question {step + 1} of {n}</p><ol className="pips" aria-hidden="true">{items.map((_, i) => <li key={i} className={i < answers.length ? 'ok' : i === step ? 'now' : ''} />)}</ol></div><Ember size="md" mood={mood[0]} tick={mood[1]} /></div>
+      <div className="qz-head"><div><p className="sr">Question {step + 1} of {n}</p><ol className="pips" aria-hidden="true">{items.map((_, i) => <li key={i} className={i < answers.length ? 'ok' : i === step ? 'now' : ''} />)}</ol></div><Ember size="md" mood={mood[0]} tick={mood[1]} /></div>
       <QuestionCard key={run + ':' + step} q={items[step]} keys onMood={feel} onSolved={solve} />
       {solved && <button type="button" className="btn btn-solid" ref={(b) => { b?.focus({ preventScroll: true }); b?.scrollIntoView({ block: 'nearest' }); }} onClick={() => { if (step === n - 1) finish(); else { setStep(step + 1); feel('idle'); } }}>{step === n - 1 ? 'Finish' : 'Next question'}</button>}
     </div>
   );
   else {
-    const nextLabel = 'Next lecture', acts = [];
+    const nextLabel = 'Next', acts = [];
     if (watch) acts.push(button('Watch the lecture', then(after?.watch), true), button('Not now', onClose));
     else if (short) acts.push(button('Watch the Short', then(() => after?.short(short)), true), after?.next ? button(nextLabel, then(after.next)) : button('Not now', onClose));
     else if (after?.sheet) acts.push(button('Do the worksheet', then(after.sheet), true), after.next ? button(nextLabel, then(after.next)) : button('Not now', onClose));
@@ -88,15 +89,15 @@ export function Quiz({ spec, after, onClose }: { spec: QuizSpec; after?: AfterQu
       <div className="qz-in" ref={body}>
         <div className="qz-ember"><Ember size="lg" mood={mood[0]} tick={mood[1]} /></div>
         <h2 tabIndex={-1}>{after?.partDone && !watch ? `You finished ${after.partDone}!` : n === 1 ? 'You solved it!' : `You solved all ${n}!`}</h2>
-        <p className="qz-p">{watch ? 'The lecture fills in the rest.' : score === n ? 'Every one on the first try.' : (short ? 'This one is tricky. A short second look helps.' : 'Mistakes are how it sticks.') + (n - score === 1 ? ' The one you missed comes back tomorrow.' : ' The ones you missed come back tomorrow.')}</p>
-        <p className="qz-p" role="status">{saved}</p>
+        <p className="qz-p">{watch ? 'The lecture fills in the rest.' : score === n ? 'Every one on the first try.' : n - score === 1 ? 'The one you missed comes back tomorrow.' : 'The ones you missed come back tomorrow.'}</p>
+        <p className={/could not/.test(saved) ? 'qz-p' : 'sr'} role="status">{saved}</p>
         <div className="qz-end">{acts}</div>
       </div>
     );
   }
   return (
     <Modal className="quiz" label={title} onClose={onClose} backdrop={false}>
-      <div className="qz-top"><strong>{title}</strong><button type="button" className="txt" onClick={onClose}>Close</button></div>
+      <div className="qz-top"><button type="button" className="ico-b" aria-label="Close" onClick={onClose}>{Icon.close}</button><strong>{title}</strong></div>
       <div className="qz-bar" style={{ '--pct': (100 * Math.min(answers.length, n)) / n + '%' } as React.CSSProperties} />
       {view}
     </Modal>

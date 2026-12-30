@@ -16,13 +16,13 @@ export function Comments({ vid, onPosted }: { vid: string; onPosted: () => void 
   return (
     <div className="cmt">
       <form onSubmit={post}>
-        <textarea aria-label="Write a comment" maxLength={500} rows={2} placeholder="Ask a question or share what helped..." value={text} onChange={(e) => { setText(e.target.value); setNote(''); }} autoFocus />
-        <div className="cmt-row"><span className="cmt-count">{text ? text.length + ' / 500' : 'Shown with your name'}</span><button className="btn btn-solid cmt-post" type="submit">Post</button></div>
+        <textarea aria-label="Write a comment" maxLength={500} rows={2} placeholder="Comment with your name" value={text} onChange={(e) => { setText(e.target.value); setNote(''); }} />
+        <div className="cmt-row"><span className="cmt-count">{text.length > 400 ? 500 - text.length + ' left' : ''}</span><button className="btn btn-solid cmt-post" type="submit">Post</button></div>
       </form>
       <p className="cmt-status" role="status">{note}</p>
-      {sent && <p className="cmt-too">Saved in this app. <a href={onYouTube(vid)} target="_blank" rel="noopener" onClick={() => { navigator.clipboard?.writeText(sent).catch(() => {}); }}>Copy it and open YouTube</a> to post it there too.</p>}
+      {sent && <p className="cmt-too"><a href={onYouTube(vid)} target="_blank" rel="noopener" onClick={() => { navigator.clipboard?.writeText(sent).catch(() => {}); }}>Copy and post it on YouTube too</a></p>}
       <ol className="cmt-list" aria-live="polite">
-        {!list.length && !theirs.length && <li className="cmt-empty">No comments yet. Be the first to ask or share!</li>}
+        {!list.length && !theirs.length && <li className="cmt-empty">No comments yet</li>}
         {list.map((c) => (
           <li className="cmt-item" key={c.id}>
             <div className="cmt-head"><strong>{c.name}</strong><span className="cmt-when">{ago(c.at)}</span>
@@ -32,7 +32,7 @@ export function Comments({ vid, onPosted }: { vid: string; onPosted: () => void 
         ))}
       </ol>
       {theirs.length > 0 && <>
-        <h3 className="cmt-yt">Comments on YouTube</h3>
+        <h3 className="cmt-yt">On YouTube</h3>
         <ol className="cmt-list">{theirs.map(([id, by, words, at]) => (
           <li className="cmt-item" key={id}><div className="cmt-head"><strong>{by}</strong><span className="cmt-when">{ago(at)}</span><a className="cmt-re" href={onYouTube(vid, id)} target="_blank" rel="noopener">Reply</a></div><p className="cmt-text">{words}</p></li>
         ))}</ol>

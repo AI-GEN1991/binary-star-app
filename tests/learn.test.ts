@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHANNEL_VIDEOS, CLASS_COURSES, COURSES, isReel, question, questionsOf, readOf, reelOf, sessionOf, versions } from '../src/data/content';
-import { due, eachTakes, pace, progress, progressMap, reelGroups, remember, sessionStatus, shorter, todayStep, upNext, videoStatus } from '../src/lib/learn';
+import { due, pace, progress, progressMap, reelGroups, remember, sessionStatus, shorter, upNext, videoStatus } from '../src/lib/learn';
 import { FREE_SESSIONS, half, partPractice, practice } from '../src/lib/access';
 import { freeNicks, NICK_A, NICK_B, ranking } from '../src/lib/board';
 import { emptyDB, freshLearn, User } from '../src/lib/store';
@@ -119,9 +119,9 @@ describe('learning path', () => {
   });
   it('asks at most three review questions', () => { const l = freshLearn(); COURSES[0].ids.flatMap(questionsOf).slice(0, 8).forEach((q) => { l.mem[q] = [0, 1]; }); expect(due(l, 5).length).toBe(3); });
   it('adapts the pace', () => { const l = freshLearn(); expect(pace(l, 'x')).toBe('steady'); l.pace.x = [3, 3]; expect(pace(l, 'x')).toBe('fast'); l.pace.x = [3, 3, 1]; expect(pace(l, 'x')).toBe('gentle'); });
-  it('suggests one step and three courses', () => { const l = freshLearn(), m = progressMap(l); expect(todayStep(l, m)?.course).toBe(COURSES[0]); expect(upNext(l, m)).toHaveLength(3); });
+  it('suggests three courses', () => { const l = freshLearn(), m = progressMap(l); expect(upNext(l, m)).toHaveLength(3); });
   it('offers an open Reel as a shorter version', () => { const v = COURSES.flatMap((c) => c.ids).find((x) => !isReel(x) && shorter(x)); expect(v && isReel(shorter(v)!)).toBeTruthy(); });
-  it('describes every part and groups Reels', () => { COURSES.forEach((c) => c.parts.forEach((p) => expect(eachTakes(p)).toMatch(/min each$/))); const g = reelGroups(freshLearn()); expect(g.length).toBeGreaterThan(1); g.forEach((x) => x.subs.forEach((s) => s.ids.forEach((v) => expect(isReel(v)).toBe(true)))); });
+  it('groups Shorts', () => { const g = reelGroups(freshLearn()); expect(g.length).toBeGreaterThan(1); g.forEach((x) => x.subs.forEach((s) => s.ids.forEach((v) => expect(isReel(v)).toBe(true)))); });
 });
 describe('leaderboard', () => {
   it('never offers a name that is taken or removed, even when names run out', () => {

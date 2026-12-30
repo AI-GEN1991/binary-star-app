@@ -1,37 +1,34 @@
+import { useState } from 'react';
 import { COURSES, lecture } from '../data/content';
-import { progressMap, resume } from '../lib/learn';
+import { due, progressMap, reelGroups, resume, upNext } from '../lib/learn';
 import { User } from '../lib/store';
+import { dayNo } from '../lib/util';
+import { CourseTile } from '../lectures/Catalogue';
+import { Quiz } from '../lectures/Quiz';
 import { artOf } from '../ui/art';
 import { Cover } from '../ui/Cover';
+import { Icon } from '../ui/icons';
 import { ShareCard } from '../ui/Share';
+import { nextShorts, ShortTile } from '../ui/Tiles';
 
+/** One big next step that plays with a tap, then a row of Shorts and a row of courses. */
 export function Home({ me }: { me: User }) {
-  const map = progressMap(me.learn), begun = resume(me.learn, map), course = begun || COURSES.find((c) => map[c.id].next), first = me.role === 'mentor' ? '' : me.name.split(/\s+/)[0];
-  const p = course && map[course.id], left = p ? p.all - p.done : 0, any = COURSES.some((c) => map[c.id].done);
+  const l = me.learn, map = progressMap(l), begun = resume(l, map), course = begun || COURSES.find((c) => map[c.id].next), p = course && map[course.id], first = me.role === 'mentor' ? '' : ', ' + me.name.split(/\s+/)[0];
+  const today = !!l.day && l.day[0] === dayNo() && l.day[1] > 0, again = due(l), shorts = nextShorts(reelGroups(l)), more = upNext(l, map).filter((c) => c !== course), [review, setReview] = useState<string[] | null>(null);
   return (
     <main id="main" tabIndex={-1} className="home"><div className="wrap home-in">
-      <div className="home-t">
-        <h1>{!course ? 'All done' : any ? 'Keep going' : 'Welcome'}{first && ', ' + first}{!course && '!'}</h1>
-        <p className="progress-text">{!course ? 'You finished every course.' : !any ? 'Start with one small session.' : left < 4 ? `Only ${left} to go in this course.` : 'One small session is enough for today.'}</p>
-        <img className="hero-ember" src="./ember.svg" width="96" height="96" alt="" />
-      </div>
+      <div className="home-t"><h1>{!course ? 'All done' : today ? 'Nice work' : COURSES.some((c) => map[c.id].done) ? 'Keep going' : 'Welcome'}{first}</h1><img className="hero-ember" src="./ember.svg" width="72" height="72" alt="" /></div>
       {course && p?.next && (
-        <section className="next" aria-label="Your next session">
-          <Cover art={artOf(course.id)} hue={course.cat} />
-          <div className="next-b">
-            <div className="next-h">
-              <div><span>{course.title}</span><strong>{lecture(p.next.vid).title}</strong></div>
-              <div className="ring" aria-hidden="true"><svg viewBox="0 0 40 40"><circle className="ring-bg" cx="20" cy="20" r="16" /><circle className="ring-fg" cx="20" cy="20" r="16" style={{ strokeDashoffset: 100.53 * (1 - p.done / p.all) }} /></svg></div>
-            </div>
-            <a className="btn btn-solid" href={`#/course/${course.id}/${p.next.vid}`}>{begun ? 'Continue' : 'Start'}</a>
-          </div>
-        </section>
+        <a className="hero" data-hue={course.cat} href={`#/course/${course.id}/${p.next.vid}`} aria-label={`${begun ? 'Continue' : 'Start'}: ${lecture(p.next.vid).title}`} style={{ '--pct': (100 * p.done) / p.all + '%' } as React.CSSProperties}>
+          <Cover art={artOf(course.id)} hue={course.cat} /><i className="go-i" aria-hidden="true">{Icon.play}</i><b>{lecture(p.next.vid).title}</b>{p.done > 0 && <i className="bar" aria-hidden="true" />}
+        </a>
       )}
-      <div className="also">
-        <a className="pick" href="#/reels"><Cover art="film" hue="computer-vision" /><b><small>Only a minute?</small><span>Watch a Short</span></b></a>
-        <a className="pick" href="#/lectures/all"><Cover art="net" hue="deep-learning" /><b><small>Something else</small><span>See all courses</span></b></a>
-      </div>
+      {again.length > 0 && <button type="button" className="recall" onClick={() => setReview(again)}>{Icon.again}<b>Quick recall</b>{Icon.next}</button>}
+      {shorts.length > 0 && <section aria-labelledby="h-s"><div className="row-h"><h2 id="h-s">Shorts</h2><a href="#/reels">See all</a></div><div className="row">{shorts.map((x) => <ShortTile key={x.sub.id} {...x} />)}</div></section>}
+      {more.length > 0 && <section aria-labelledby="h-c"><div className="row-h"><h2 id="h-c">Up next</h2><a href="#/lectures">See all</a></div><ul className="row wide-r">{more.map((c) => <CourseTile key={c.id} c={c} map={map} />)}</ul></section>}
       <ShareCard me={me} />
-    </div></main>
+    </div>
+    {review && <Quiz spec={{ kind: 'review', ids: review }} onClose={() => setReview(null)} />}
+    </main>
   );
 }

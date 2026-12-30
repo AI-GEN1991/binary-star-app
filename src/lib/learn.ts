@@ -2,7 +2,7 @@
    - recalling an answer teaches more than seeing it again, so every lecture ends in questions;
    - spacing helps, so a missed question comes back after 1 day, then 3, then 7;
    - small steps with the end in sight get finished, so there is one next step at a time. */
-import { COURSES, Course, Part, isLecture, isReel, lecture, question, questionsOf, reelOf, seconds, sessionOf, courseById, versions } from '../data/content';
+import { COURSES, Course, Part, isLecture, isReel, question, questionsOf, reelOf, sessionOf, courseById, versions } from '../data/content';
 import type { Answer, Learn } from './store';
 import { dayNo } from './util';
 
@@ -59,20 +59,6 @@ export function shorter(vid: string) {
     if (n > most) { most = n; best = r; }
   }
   return best;
-}
-export type Step = { review?: true; kicker: string; title: string; button: string; course?: Course; to?: string };
-export function todayStep(l: Learn, m: Map_, today = dayNo()): Step | null {
-  const d = due(l, today).length, r = resume(l, m), c = r || COURSES.find((x) => m[x.id].next);
-  if (d) return { review: true, kicker: 'Warm up first', title: d === 1 ? 'Recall 1 idea from before' : `Recall ${d} ideas from before`, button: 'Start' };
-  if (!c) return null;
-  const vid = m[c.id].next!.vid, to = `/course/${c.id}/${vid}`, title = lecture(vid).title;
-  if (l.day && l.day[0] === today && l.day[1] > 0) return { kicker: 'That’s today’s step done', title: 'Rest now, or do one more: ' + title, button: 'One more', course: c, to };
-  return { kicker: r ? 'Your next step' : 'A good place to start', title, button: r ? 'Continue' : 'Start', course: c, to };
-}
-/** What one step costs, instead of how many there are. */
-export function eachTakes(p: Part) {
-  const t = p.ids.map((v) => Math.max(1, Math.round(seconds(lecture(v).time) / 60))).sort((a, b) => a - b), lo = t[0], hi = t[t.length - 1];
-  return lo === hi ? `About ${lo} min each` : `${lo} to ${hi} min each`;
 }
 export type ReelGroup = { title: string; hue: string; subs: { id: string; title: string; ids: string[]; been: string[] }[] };
 /** Every Short on the channel, grouped by subject and part. */

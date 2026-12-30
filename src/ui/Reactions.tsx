@@ -16,5 +16,5 @@ function useToggle(key: string, onSaved?: (on: boolean) => void) {
 }
 export function Like({ vid, onSaved }: { vid: string; onSaved?: (on: boolean) => void }) {
   const { on, ref, toggle } = useToggle('v_' + vid, onSaved);
-  return <button ref={ref} type="button" className="yt-like" aria-pressed={on} onClick={() => toggle()}>{Icon.heart}<span className="t">{on ? 'Liked' : 'Like'}</span></button>;
+  return <button ref={ref} type="button" className="yt-like" aria-pressed={on} onClick={() => toggle()}>{Icon.heart}<span>{on ? 'Liked' : 'Like'}</span></button>;
 }

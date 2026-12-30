@@ -15,7 +15,7 @@ export function You({ me }: { me: User }) {
   const app = useApp(), hue = useHue(), mentor = me.role === 'mentor';
   return (
     <main id="main" tabIndex={-1} className="wrap view you">
-      <div className="you-h"><span className="you-face"><Face name={me.name} /></span><div><h1 className="view-t">{me.name}</h1><p>{me.email || (mentor ? 'Mentor' : 'Learning on this device')}</p></div></div>
+      <div className="you-h"><span className="you-face"><Face name={me.name} /></span><div><h1 className="view-t">{me.name}</h1>{(me.email || mentor) && <p>{me.email || 'Mentor'}</p>}</div></div>
       {!mentor && <Week me={me} />}
       <Board me={me} />
       <div className="you-sub"><Subscribe big /></div>

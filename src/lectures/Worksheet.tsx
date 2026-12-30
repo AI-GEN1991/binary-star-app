@@ -54,7 +54,7 @@ export function Worksheet({ vid, next, onClose }: { vid: string; next: (() => vo
   }
   return (
     <Modal className="quiz sheet1" label={'Worksheet: ' + title} onClose={onClose} backdrop={false}>
-      <div className="qz-top"><strong>{title}</strong><button type="button" className="txt" onClick={onClose}>Close</button></div>
+      <div className="qz-top"><button type="button" className="ico-b" aria-label="Close" onClick={onClose}>{Icon.close}</button><strong>{title}</strong></div>
       {!page ? <p className="s1-wait" role="status">{failed ? 'The worksheet did not load. Check your connection and open it again.' : 'One moment…'}</p> : (
         <div className="s1">
           <h2 ref={top} tabIndex={-1}>{page.t}</h2><p className="s1-i">{idea}</p>
@@ -66,7 +66,7 @@ export function Worksheet({ vid, next, onClose }: { vid: string; next: (() => vo
           ))}</ol>
           <div className="s1-end">
             <button type="button" className={'btn done1' + (done ? '' : ' btn-solid')} aria-pressed={done} onClick={(e) => tick(e.currentTarget)}>{done && Icon.check}{done ? 'Done' : 'Mark as done'}</button>
-            {done && (next ? <button type="button" className="btn btn-solid" onClick={() => leave(next)}>Next lecture</button> : <button type="button" className="btn btn-solid" onClick={onClose}>Back to the lecture</button>)}
+            {done && (next ? <button type="button" className="btn btn-solid" onClick={() => leave(next)}>Next</button> : <button type="button" className="btn btn-solid" onClick={onClose}>Back</button>)}
             <button type="button" className="txt" onClick={print}>Print or save as PDF</button>
           </div>
         </div>

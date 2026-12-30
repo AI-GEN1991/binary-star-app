@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import { COURSES, isReel, versions } from '../src/data/content';
+import { reelGroups } from '../src/lib/learn';
+import { freshLearn } from '../src/lib/store';
+import { nextIn, partOf, watchPath } from '../src/lectures/Watch';
+import { plan } from '../src/lectures/Reels';
+import { readView, viewPath } from '../src/lectures/Catalogue';
+import { lessonOf, POSTS } from '../src/pages/Posts';
+import { nextShorts } from '../src/ui/Tiles';
+
+describe('the full-screen player', () => {
+  it('leads through every session of a course once, then ends', () => {
+    COURSES.forEach((c) => {
+      const met: string[] = [];
+      for (let v: string | undefined = c.parts[0].ids[0]; v && met.length <= 999; v = nextIn(c, v)) met.push(v);
+      expect(met).toEqual(c.parts.flatMap((p) => p.ids));
+      met.forEach((v) => { expect(partOf(c, v)).toBeTruthy(); expect(versions(v).length).toBeGreaterThan(0); });
+    });
+    expect(watchPath(COURSES[0], 'x')).toBe(`/course/${COURSES[0].id}/x`);
+  });
+  it('plays the Short of a session first', () => COURSES.flatMap((c) => c.ids).map(versions).filter((v) => v.some((x) => x.label === 'Short')).forEach((v) => expect(v[0].label).toBe('Short')));
+  it('has a feed for every group of Shorts, for the mix and for one Short, and none for a wrong address', () => {
+    const groups = reelGroups(freshLearn());
+    groups.flatMap((g) => g.subs).forEach((s) => { const p = plan(s.id); expect(p?.ids).toHaveLength(s.ids.length); expect(p?.ids.every(isReel)).toBe(true); });
+    expect(plan('mix')?.ids).toHaveLength(20);
+    expect(plan('one-' + groups[0].subs[0].ids[0])?.ids).toHaveLength(1);
+    expect(plan('nothing')).toBeNull();
+    expect(nextShorts(groups)).toHaveLength(groups.length);
+  });
+  it('opens a lesson for every post', () => POSTS.forEach(([, id]) => expect(lessonOf(id)).toMatch(/^\/course\//)));
+  it('keeps a search in the address', () => { const v = readView(new URLSearchParams('q=pca&subject=maths')); expect(viewPath(v)).toBe('/lectures?q=pca&subject=maths'); expect(viewPath(readView(new URLSearchParams()))).toBe('/lectures'); });
+});

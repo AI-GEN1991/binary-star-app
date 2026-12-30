@@ -6,8 +6,8 @@ import { useApp } from './app-context';
 import { Face } from './Face';
 import { Icon } from './icons';
 
-export type Place = 'home' | 'lectures' | 'you';
-const PLACES: [Place, string, string][] = [['home', 'Home', '/'], ['lectures', 'Lectures', '/lectures'], ['you', 'You', '/you']];
+export type Place = 'home' | 'shorts' | 'lectures' | 'you';
+const PLACES: [Place, string, string][] = [['home', 'Home', '/'], ['shorts', 'Shorts', '/reels'], ['lectures', 'Lectures', '/lectures'], ['you', 'You', '/you']];
 
 function Links({ at, icons }: { at: Place; icons?: boolean }) {
   return PLACES.map(([id, name, to]) => (

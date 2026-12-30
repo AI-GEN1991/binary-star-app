@@ -22,7 +22,7 @@ export function JoinSheet({ onClose, then }: { onClose: () => void; then?: () =>
         <p>Your practice is open. Take it one small step at a time.</p>
         <button type="button" className="btn btn-solid" onClick={() => { onClose(); if (then) setTimeout(then); }}>Continue</button>
       </> : <>
-        <p>{db.yt ? 'The quizzes and worksheets are free.' : 'Like the videos? Subscribe on YouTube. The quizzes and worksheets are free either way.'}</p>
+        <p>{db.yt ? 'Quizzes and worksheets are free.' : 'Quizzes and worksheets are free, subscribed or not.'}</p>
         <Subscribe big />
         <button type="button" className={db.yt ? 'btn btn-solid' : 'btn'} onClick={(e) => { if (!me) { app.askProfile(); return; }      // the sheet comes back once there is a name
           burst(e.currentTarget, 'like', 40); setReact('channel', true); }}>{me ? 'Continue for free' : 'Choose a name and continue'}</button>
