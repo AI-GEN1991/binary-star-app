@@ -31,13 +31,14 @@ const edge = (a, b) => {      // where the line from a to b leaves a's box
 
 /* flow a > b* > c    boxes in a row, or below each other when the words are long; * marks the important one */
 function flow(s) {
-  const back = s.includes(' < '), items = s.split(back ? ' < ' : ' > ').map((t) => star(t.trim())), n = items.length, gap = 24, w = (W - 4 - (n - 1) * gap) / n;
-  const single = items.map(([t]) => wide(t) + 18), sum = single.reduce((a, b) => a + b, 0) + (n - 1) * gap;
+  const back = s.includes(' < '), items = s.split(back ? ' < ' : ' > ').map((t) => star(t.trim())), n = items.length, need = (pad, g) => items.reduce((a, [t]) => a + wide(t) + pad, 0) + (n - 1) * g;
+  const tight = n > 4 && need(18, 24) > W - 4 && need(12, 16) <= W - 4, gap = tight ? 16 : 24, end = tight ? 2 : 4, w = (W - 4 - (n - 1) * gap) / n;      // many short steps: closer together
+  const single = items.map(([t]) => wide(t) + (tight ? 12 : 18)), sum = single.reduce((a, b) => a + b, 0) + (n - 1) * gap;
   const inRow = sum <= W - 4 || items.every(([t]) => t.split(' ').every((x) => wide(x) <= w - 10));
   if (inRow) {
     const ws = sum <= W - 4 ? single : items.map(() => w), h = Math.max(...items.map(([t], i) => wrap(t, ws[i] - 10).length)) * 18 + 16, all = ws.reduce((a, b) => a + b, 0) + (n - 1) * gap;
     let x = (W - all) / 2, out = '';
-    items.forEach(([t, hot], i) => { out += box(x + ws[i] / 2, h / 2 + 4, ws[i], t, hot, h); x += ws[i]; if (i < n - 1) { out += back ? arrow(x + gap - 4, h / 2 + 4, x + 4, h / 2 + 4) : arrow(x + 4, h / 2 + 4, x + gap - 4, h / 2 + 4); x += gap; } });
+    items.forEach(([t, hot], i) => { out += box(x + ws[i] / 2, h / 2 + 4, ws[i], t, hot, h); x += ws[i]; if (i < n - 1) { out += back ? arrow(x + gap - end, h / 2 + 4, x + end, h / 2 + 4) : arrow(x + end, h / 2 + 4, x + gap - end, h / 2 + 4); x += gap; } });
     return svg(h + 8, out);
   }
   let y = 4, out = ''; const bw = Math.min(W - 40, Math.max(...single) + 14);
@@ -78,7 +79,7 @@ function grid(s) {
       else if (p.block) out += rect(x0, y0, p.w, p.h, 'b', 4) + text(x0 + p.w / 2, cy + 5, p.block.replace(' table', ''), '');
       else if (p.rows) {
         p.rows.forEach((r, i) => { let cx = x0; p.cw.forEach((w, c) => { const [v, hot] = r[c] || ['', false];
-          if (p.shade) out += `<rect x="${n1(cx + 1)}" y="${n1(y0 + i * p.ch + 1)}" width="22" height="22" rx="3" class="px" style="fill-opacity:${(0.06 + (0.94 * v) / p.shade).toFixed(2)}"/>`;
+          if (p.shade) out += `<rect x="${n1(cx + 1)}" y="${n1(y0 + i * p.ch + 1)}" width="22" height="22" rx="3" class="px" style="fill:#${Math.round(255 * (0.06 + (0.94 * v) / p.shade)).toString(16).padStart(2, '0').repeat(3)}"/>`;
           else if (v && v !== '_') out += (hot ? rect(cx + 1.5, y0 + i * p.ch + 1.5, w - 3, p.ch - 3, 'hot', 6) : '') + text(cx + w / 2, y0 + i * p.ch + 19, v, hot ? 'hi' : '');
           cx += w; }); });
         if (!p.shade) { const x1 = x0 + p.w; out += path(`M${n1(x0 + 4)} ${n1(y0)}h-6v${p.h}h6M${n1(x1 - 4)} ${n1(y0)}h6v${p.h}h-6`, 'br'); }

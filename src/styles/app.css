@@ -787,7 +787,8 @@ body:has(.quiz[open]), body:has(.reels[open]), body:has(.sheet[open]), body.view
 .pic .k2 { fill: var(--p-2); }
 .pic .k3 { fill: var(--p-3); }
 .pic .off { fill: var(--p-bg); stroke: var(--p-line); stroke-dasharray: 3 3; }
-.pic .dot, .pic .px { fill: var(--p-ink); }
+.pic .dot { fill: var(--p-ink); }
+.pic .px { stroke: var(--p-line); stroke-width: .7; }
 .pic .ring { fill: var(--p-bg); stroke: var(--p-1); stroke-width: 3; }
 .pic .area { fill: var(--p-1); fill-opacity: .2; }
 .pic .c1 { fill: var(--p-2); fill-opacity: .18; stroke: var(--p-2); }
