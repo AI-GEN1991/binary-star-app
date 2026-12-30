@@ -34,7 +34,7 @@ export function Shell({ at, inert, children }: { at: Place; inert: boolean; chil
       <nav className="tabs" aria-label="Sections"><Links at={at} icons /></nav>
       <footer className="footer"><div className="wrap footer-in">
         <p>&copy; 2026 Ashwini Kumar Mathur. All rights reserved.</p>
-        <p>{INSTAGRAM_URL && <><a href={INSTAGRAM_URL} target="_blank" rel="noopener">Follow on Instagram</a> · </>}<a href="#/privacy">Privacy</a></p>
+        <p>{INSTAGRAM_URL && <><a href={INSTAGRAM_URL} target="_blank" rel="noopener">Follow on Instagram</a> · </>}<a href="#/posts">Videos from our posts</a> · <a href="#/privacy">Privacy</a></p>
       </div></footer>
     </div>
   );
