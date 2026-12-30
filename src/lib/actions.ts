@@ -43,6 +43,8 @@ export const touch = () => update((d) => { const u = meOf(d); if (u) u.seen = Da
 /* ---------- worksheets, likes, comments, messages ---------- */
 export const setDone = (id: string, on: boolean) => update((d) => { const u = meOf(d); if (!u) return; if (on) u.done[id] = Date.now(); else delete u.done[id]; });
 export const setReact = (key: string, on: boolean) => update((d) => { const u = meOf(d); if (!u) return; if (on) u.reacts[key] = Date.now(); else delete u.reacts[key]; });
+/** YouTube does not tell us who subscribed, so the tap is what counts. It only hides the button; it never opens anything. */
+export const subscribed = () => update((d) => { d.yt = true; });
 export const addComment = (vid: string, text: string) => update((d) => { const u = meOf(d); if (u) d.comments.push({ id: newId(), vid, uid: u.uid, name: u.name, text: text.slice(0, 500), at: Date.now() }); });
 export const removeComment = (id: string) => update((d) => { d.comments = d.comments.filter((c) => c.id !== id); });
 export const addMessage = (topic: string, text: string) => update((d) => { const u = meOf(d); if (u) d.messages.push({ id: newId(), uid: u.uid, name: u.name, email: u.email, topic, text: text.slice(0, 2000), at: Date.now() }); });

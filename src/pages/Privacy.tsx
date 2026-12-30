@@ -13,7 +13,8 @@ export function Privacy() {
           <li>The <strong>name</strong> you type, and your <strong>email</strong> if you add one.</li>
           <li>The worksheets you <strong>mark as done</strong>, and when.</li>
           <li>Your <strong>lectures, likes, quiz scores and first answers</strong>, and the questions to practise again.</li>
-          <li>Whether you <strong>unlocked</strong> the quizzes. The Subscribe button opens YouTube, and we don’t see or store what you do there.</li>
+          <li>Whether you <strong>unlocked</strong> the quizzes.</li>
+          <li>That you <strong>tapped Subscribe</strong>, so the button goes away. It opens YouTube, and we don’t see what you do there.</li>
           <li>Your <strong>comments, messages, nickname and colour</strong>.</li>
         </ul>
         <h2>Who can see it</h2>

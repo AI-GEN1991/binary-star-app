@@ -29,6 +29,7 @@ export type DB = {
   nicks: Record<string, string>;               // uid -> nickname on the leaderboard
   blocked: string[];                           // nicknames the mentor removed
   read: Record<string, number>;                // dashboard course -> when messages were last opened
+  yt?: boolean;                                // Subscribe was tapped on this device, so the button is not shown again
 };
 
 const KEY = 'bs-app';
