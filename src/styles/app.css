@@ -781,9 +781,12 @@ body.viewing .buddy, body.viewing .flyer, body.viewing .row-buddy { display: non
 .offer-l li::before { content: "✓"; margin-right: 10px; color: var(--ok); }
 .offer .offer-p { color: var(--ink); font: 700 1.6rem var(--head); }
 .offer .offer-n { margin-top: 22px; font-size: .95rem; }
-.social { display: flex; gap: 10px; }
+.social { display: flex; flex-wrap: wrap; gap: 10px; }
+.social .btn { flex: 1 1 200px; min-height: 52px; gap: 10px; }
+.social svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.home-in > .social { grid-column: 1 / -1; }
 .offer .social { margin-top: 10px; }
-.offer .social .btn { flex: 1; min-height: 46px; margin: 0; }
+.offer .social .btn { flex: 1 1 200px; min-height: 46px; margin: 0; }
 .txt.inl { display: inline; min-height: 0; padding: 0; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .toll .btn { width: 100%; margin-top: 16px; background: var(--ink); color: var(--bg); }
 @media (min-width: 760px) { .toll .btn { width: auto; flex: none; margin: 0; } }

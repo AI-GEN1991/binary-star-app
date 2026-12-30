@@ -34,7 +34,7 @@ export function Shell({ at, inert, children }: { at: Place; inert: boolean; chil
       <nav className="tabs" aria-label="Sections"><Links at={at} icons /></nav>
       <footer className="footer"><div className="wrap footer-in">
         <p>&copy; 2026 Ashwini Kumar Mathur. All rights reserved.</p>
-        <p>{SOCIAL.map(([k, name, url]) => <span key={k}><a href={url} target="_blank" rel="noopener">{name}</a> · </span>)}<a href="#/privacy">Privacy</a></p>
+        <p>{SOCIAL.map((x) => <span key={x.key}><a href={x.url} target="_blank" rel="noopener">{x.name}</a> · </span>)}<a href="#/privacy">Privacy</a></p>
       </div></footer>
     </div>
   );

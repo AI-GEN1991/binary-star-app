@@ -5,6 +5,7 @@ import { useDB, User } from '../lib/store';
 import { useApp } from '../ui/app-context';
 import { artOf } from '../ui/art';
 import { Cover } from '../ui/Cover';
+import { SocialLinks } from '../ui/Social';
 import { jumpTo } from './jump';
 
 export function Home({ me }: { me: User }) {
@@ -36,6 +37,7 @@ export function Home({ me }: { me: User }) {
         <a className="pick" href="#/reels"><Cover art="film" hue="computer-vision" /><b><small>First, a Short</small><span>A minute to get the idea</span></b></a>
         <a className="pick" href={course ? `#/course/${course.id}/${vid}` : '#/lectures'}><Cover art={course ? artOf(course.id) : 'net'} hue={course ? course.cat : 'deep-learning'} /><b><small>Then a lecture</small><span>{vid ? lecture(vid).title : 'Pick your first lecture'}</span></b></a>
       </div>
+      <SocialLinks />
     </div></main>
   );
 }

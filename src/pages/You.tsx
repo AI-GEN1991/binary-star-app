@@ -21,7 +21,7 @@ export function You({ me }: { me: User }) {
         {mentor && <a href="#/class">Class dashboard</a>}
         <button type="button" onClick={app.pickColour}>{Icon.colour}Colour<small>{hue[1]}</small></button>
         {PAID_PRACTICE && !mentor && <button type="button" onClick={app.askPlan}>Full practice<small>{me.plan ? 'Open' : me.asked ? 'Asked' : 'See what’s inside'}</small></button>}
-        {SOCIAL.map(([k, name, url]) => <a key={k} href={url} target="_blank" rel="noopener">{name}</a>)}
+        {SOCIAL.map((x) => <a key={x.key} href={x.url} target="_blank" rel="noopener">{x.icon}{x.name}</a>)}
         <a href="#/contact">Contact us</a>
         <a href="#/privacy">Privacy</a>
         <button type="button" onClick={() => { leave(); go('/'); }}>Switch person</button>
