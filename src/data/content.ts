@@ -3,6 +3,7 @@ import lectures from './lectures.json';
 import quiz from './quiz.json';
 import aiml from './aiml.json';
 import channel from './channel.json';
+import reads from './reads.json';
 
 /* ---------- worksheets ---------- */
 export type Video = { id: string; title: string; label?: string };
@@ -59,6 +60,9 @@ export function versions(id: string): (Video & { label: string })[] {
   const v = (x: string | undefined, label: string) => (x ? [{ id: x, title: RAW.v[x][0], label }] : []);
   return [...v(MORE.short[id], 'Short'), ...v(id, isReel(id) ? 'Short' : 'Lecture'), ...v(MORE.music[id], 'Music only')];
 }
+/** What to know before a session: one line on the idea, one on why it is worth the time. */
+export const readOf = (id: string) => { const r = (reads as unknown as Record<string, [string, string]>)[sessionOf(id)]; return r && { idea: r[0], why: r[1] }; };
+
 export const CHANNEL_VIDEOS = Object.keys(RAW.v);
 
 const BY_LECTURE: Record<string, string> = { ...quiz.byLecture, ...MORE.byLecture };

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { isLecture, isReel, lecture, question, questionsOf } from '../data/content';
+import { isLecture, isReel, lecture, question, questionsOf, readOf } from '../data/content';
 import { ended, met, recall, saveResult, visit, watched } from '../lib/actions';
 import { practice } from '../lib/access';
 import { reelGroups, videoStatus } from '../lib/learn';
@@ -49,6 +49,7 @@ function ReelMap() {
   let found = false;
   return (
     <div className="rmap" ref={box} tabIndex={-1}>
+      <p className="rmap-g">Watch one, try its question, then stop or go on. One a day is plenty.</p>
       <a className="go" href="#/reels/mix"><span>Surprise me</span><strong>A mix of everything</strong></a>
       {groups.map((g) => (
         <section key={g.hue} data-hue={g.hue}><h2><button type="button" aria-expanded={open === g.hue} onClick={() => setOpen(open === g.hue ? '' : g.hue)}>{g.title}<span className="module-chev" aria-hidden="true" /></button></h2>{open === g.hue && <ol>{g.subs.map((x, i) => {
@@ -84,11 +85,11 @@ function Feed({ want, onSolved, onClose }: { want: string; onSolved: () => void;
   return (
     <div className="reels-feed" ref={box} tabIndex={-1}>
       {cards.map(({ v, ask }, i) => {
-        const title = lecture(v).title.replace(/ #Shorts$/, ''), access = practice(db, v);
+        const title = lecture(v).title.replace(/ #Shorts$/, ''), access = practice(db, v), r = readOf(v);
         if (!ask) return (
           <section className="reel" key={i} data-i={i} aria-label={title}>
             <div className="reel-v">{at === i && <YouTube id={v} title={title} autoplay onState={(s) => { if (s === PLAYING) watched(v); if (s === ENDED) { ended(v); visit(v); if (i < end) to(i + 1); } }} />}</div>
-            <div className="reel-p"><h2>{title}</h2>{videoStatus(learnOf(db), v) === 'Watched' && <Seen />}<div className="reel-b"><span className="yt-links"><Like vid={v} /></span><button type="button" className="btn btn-solid" onClick={() => to(i + 1)}>{access === 'open' ? 'Quiz me' : 'Next'}</button></div></div>
+            <div className="reel-p"><h2>{title}</h2>{videoStatus(learnOf(db), v) === 'Watched' ? <Seen /> : r && <p className="reel-w">{r.idea} <span>{r.why}</span></p>}<div className="reel-b"><span className="yt-links"><Like vid={v} /></span><button type="button" className="btn btn-solid" onClick={() => to(i + 1)}>{access === 'open' ? 'Quiz me' : 'Next'}</button></div></div>
           </section>
         );
         const next = (solved: boolean) => <button type="button" className={'btn' + (solved ? ' btn-solid' : '')} onClick={() => to(i + 1)}>{i === end ? endName : solved ? 'Next reel' : 'Skip'}</button>;

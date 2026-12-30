@@ -52,6 +52,6 @@ All paths are relative and pages use `#` addresses, so it works at any address, 
 ## New videos on the channel
 
 Add the video to `scripts/channel-videos.json`, give it a place in `scripts/channel.mjs` and three questions in `scripts/channel-questions.txt`, then run `npm run channel`.
-Every part opens with its Shorts, then the lectures in teaching order. A lecture that has a Short plays the Short first, then moves on to the lecture. A music-only version may follow. All versions share three questions and count as one step, and every step ends with that quiz.
+Before a new session starts, people see one line on the idea, one on why it is worth it, and what to do (`src/data/reads.json`). Every part opens with its Shorts, then the lectures in teaching order. A lecture that has a Short plays the Short first, then moves on to the lecture. A music-only version may follow. All versions share three questions and count as one step, and every step ends with that quiz.
 
 `npm run import -- ../site` copies worksheets, lectures and questions again from the original site's folder.

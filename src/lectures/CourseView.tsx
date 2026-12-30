@@ -13,22 +13,23 @@ import { Ember } from '../ui/Ember';
 import { Icon } from '../ui/icons';
 import { Player, useSay } from '../ui/Player';
 import { Seen } from '../ui/Seen';
+import { Before } from './Before';
 import { AfterQuiz, Quiz, QuizSpec } from './Quiz';
 import { Trail } from './signs';
 
-type At = { part: string; vid: string };
+type At = { part: string; vid: string; go: boolean };      // go: past the short read, so the video plays
 export function CourseView({ course, vid }: { course: Course; vid?: string }) {
   const db = useDB(), app = useApp(), l = learnOf(db), full = hasPlan(db), member = joined(db), p = progress(course, l), whole = p.done === p.all;
   const [all, setAll] = useState(false), [playing, setPlaying] = useState<At | null>(null), [ready, setReady] = useState(false), [parts, setParts] = useState<string[]>([(p.next || { part: course.parts[0] }).part.id]);
   const [quiz, setQuiz] = useState<QuizSpec | null>(null), [line, say] = useSay(), title = useRef<HTMLHeadingElement>(null), root = useRef<HTMLDivElement>(null);
   const brief = !all && !whole;                         // one stop behind and two ahead; "See all stops" opens the whole map
 
-  function play(part: string, id: string, toggle = false) {
+  function play(part: string, id: string, toggle = false, start = false) {
     if (toggle && playing?.part === part && playing.vid === id) { setPlaying(null); return; }
-    setPlaying({ part, vid: id }); setReady(false);
+    setPlaying({ part, vid: id, go: start || !!sessionStatus(l, id) }); setReady(false);      // the read comes before a session that is new
     setParts((o) => [...new Set([...o, part])]);
     opened(course.id);
-    setTimeout(() => root.current?.querySelector('.player')?.closest('.lec')?.scrollIntoView({ behavior: smooth() }), 60);
+    setTimeout(() => root.current?.querySelector('.player, .before')?.closest('.lec')?.scrollIntoView({ behavior: smooth() }), 60);
   }
   useEffect(() => {
     opened(course.id); setQuiz(null);
@@ -42,7 +43,7 @@ export function CourseView({ course, vid }: { course: Course; vid?: string }) {
   function then(s: QuizSpec): AfterQuiz | undefined {
     if (s.kind !== 'lecture') return;
     const nx = after(s.part.id, s.vid);
-    return { watch: () => play(s.part.id, s.vid), next: nx ? () => play(nx.part, nx.vid) : null, short: (v) => go('/reels/one-' + v), partDone: !nx || nx.part !== s.part.id ? s.part.title : '' };
+    return { watch: () => play(s.part.id, s.vid, false, true), next: nx ? () => play(nx.part, nx.vid) : null, short: (v) => go('/reels/one-' + v), partDone: !nx || nx.part !== s.part.id ? s.part.title : '' };
   }
   /** Practice opens the quiz, or the step that is still missing. */
   function ask(s: QuizSpec) {
@@ -86,7 +87,8 @@ export function CourseView({ course, vid }: { course: Course; vid?: string }) {
                         <button type="button" className="lec-b" aria-expanded={on} onClick={() => play(part.id, v, true)}>
                           <Trail i={i} last={i === part.ids.length - 1}><b>{i + 1}</b>{cur && !on && <span className="here"><Ember size="sm" /></span>}</Trail>
                           <span className="lec-t">{lec.title}<small><span>{lec.time}</span>{status === 'Watched' ? <Seen /> : status && <span>{status}</span>}{l.best[v] && <span className="lec-s full">Solved</span>}{access === 'plan' && <span>Free video</span>}{access === 'join' && <span className="lec-lock">{Icon.lock}Quiz locked</span>}</small></span></button>
-                        {on && <Player videos={versions(v)} autoplay line={line} say={say} onStart={() => setReady(false)} onEnd={() => { visit(v); setReady(true); say(access === 'open' ? 'Well done! Ready for 3 questions?' : 'Well done! On to the next one?', 'fire', 15000); }}>
+                        {on && !playing.go && <Before vid={v} quiz={access === 'open'} onStart={() => play(part.id, v, false, true)} />}
+                        {on && playing.go && <Player videos={versions(v)} autoplay line={line} say={say} onStart={() => setReady(false)} onEnd={() => { visit(v); setReady(true); say(access === 'open' ? 'Well done! Ready for 3 questions?' : 'Well done! On to the next one?', 'fire', 15000); }}>
                           <div className={'lec-quiz after' + (ready ? ' ready' : '')}>
                             <div><strong>Quick quiz</strong><span>{access === 'plan' ? 'Part of Full practice' : access === 'join' ? 'Subscribe for free to unlock it' : '3 questions on this session'}</span></div>
                             <button type="button" className="btn btn-solid" onClick={() => ask({ kind: 'lecture', vid: v, part, course })}>{access === 'join' ? 'Subscribe' : 'Take the quiz'}</button>

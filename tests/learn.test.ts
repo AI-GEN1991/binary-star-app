@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHANNEL_VIDEOS, COURSES, SHEETS, isReel, question, questionsOf, reelOf, sessionOf, versions } from '../src/data/content';
+import { CHANNEL_VIDEOS, COURSES, SHEETS, isReel, question, questionsOf, readOf, reelOf, sessionOf, versions } from '../src/data/content';
 import { due, eachTakes, pace, progress, progressMap, reelGroups, remember, sessionStatus, shorter, todayStep, upNext, videoStatus } from '../src/lib/learn';
 import { FREE_SESSIONS, FREE_SHEETS, half, partPractice, practice, sheetAccess } from '../src/lib/access';
 import { freeNicks, NICK_A, NICK_B, ranking } from '../src/lib/board';
@@ -43,6 +43,11 @@ describe('every session', () => {
       if (at >= 0) expect(kinds.slice(at).some(Boolean), p.title).toBe(false);
       for (const v of p.ids) if (reelOf(v)) expect(versions(v)[0].id).toBe(reelOf(v));
     }
+  });
+  it('starts with its own short read and a reason to begin', () => {
+    const reads = [...new Set(COURSES.flatMap((c) => c.ids))].map(readOf);
+    reads.forEach((r) => { expect(r.idea.length).toBeGreaterThan(20); expect(r.idea.length).toBeLessThan(110); expect(r.why.length).toBeGreaterThan(15); expect(r.why.length).toBeLessThan(90); });
+    expect(new Set(reads.map((r) => r.idea)).size).toBe(reads.length); expect(new Set(reads.map((r) => r.why)).size).toBe(reads.length);
   });
   it('ends with its own three questions', () => COURSES.forEach((c) => c.parts.forEach((part) => part.ids.forEach((vid) => expect(new Set(pickQuestions({ kind: 'lecture', vid, part, course: c }).map((q) => q.id)).size, vid).toBe(3)))));
 });
