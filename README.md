@@ -9,7 +9,7 @@ Everything a person does is saved in their own browser. There is no server, no s
 - **Practice** (quizzes, worksheets, PDFs) is free for the first half of every series. The second half and the Practice Book are "Full practice".
 - **After three videos** practice also asks for Subscribe. That is a free membership of this app, not of the YouTube channel.
 - The rules are in `src/lib/access.ts`. Set the price, the payment page and the Instagram link in `src/config.ts`.
-- A payment page cannot tell this app that someone paid, because there is no server. The student taps "I have paid" and emails the mentor, who opens Full practice on the dashboard.
+- A payment page cannot tell this app that someone paid, because there is no server. The student taps "I have paid" and emails the mentor, but nobody can open Full practice in the published app until there is real sign-in (see below).
 - The dashboard only reaches students **in the same browser**. Opening Full practice on a student's own phone needs the shared database described below.
 - Files in `public` can be opened by anyone who knows their address. Selling them for real needs a server with sign-in.
 
@@ -36,7 +36,8 @@ All paths are relative and pages use `#` addresses, so it works at any address, 
 ## What "local" means
 
 - Each device has its own data. The mentor's dashboard shows students who used the same browser, not a whole class across devices.
-- Profiles have no password. "I am the mentor" opens the dashboard for anyone using that browser.
+- Profiles have no password, so the published app has no "I am the mentor" button. It appears only with `npm run dev` (`MENTOR_ENTRY` in `src/config.ts`).
+- So nobody can open Full practice in the published app yet. That needs the shared database and sign-in below.
 - To share one class across devices, connect `src/lib/store.ts` and `src/lib/actions.ts` to a database and add real sign-in. Pages only use those two files to read and change data.
 
 ## Where things are
@@ -54,6 +55,6 @@ All paths are relative and pages use `#` addresses, so it works at any address, 
 ## New videos on the channel
 
 Add the video to `scripts/channel-videos.json`, give it a place in `scripts/channel.mjs` and three questions in `scripts/channel-questions.txt`, then run `npm run channel`.
-A lecture can have a one-minute version and a music-only version; they share its questions and count as the same step.
+Every part opens with its Shorts, then the lectures in teaching order. A lecture that has a Short plays the Short first, then moves on to the lecture. A music-only version may follow. All versions share three questions and count as one step, and every step ends with that quiz.
 
 `npm run import -- ../site` copies worksheets, lectures and questions again from the original site's folder.

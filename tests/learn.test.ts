@@ -36,6 +36,16 @@ describe('channel', () => {
   });
   it('has four different answers for every question', () => sessions.flatMap(questionsOf).forEach((id) => { const q = question(id)!; expect(new Set(q.options).size, q.text).toBe(4); expect(q.why).toBeTruthy(); }));
 });
+describe('every session', () => {
+  it('plays its Short first, then the lecture', () => {
+    for (const c of COURSES) for (const p of c.parts) {
+      const kinds = p.ids.map(isReel), at = kinds.indexOf(false);
+      if (at >= 0) expect(kinds.slice(at).some(Boolean), p.title).toBe(false);
+      for (const v of p.ids) if (reelOf(v)) expect(versions(v)[0].id).toBe(reelOf(v));
+    }
+  });
+  it('ends with its own three questions', () => COURSES.forEach((c) => c.parts.forEach((part) => part.ids.forEach((vid) => expect(new Set(pickQuestions({ kind: 'lecture', vid, part, course: c }).map((q) => q.id)).size, vid).toBe(3)))));
+});
 describe('free and paid', () => {
   const sessions = [...new Set(COURSES.flatMap((c) => c.ids))], free = [...FREE_SESSIONS], paid = sessions.filter((v) => !FREE_SESSIONS.has(v));
   const db = (more: Partial<User> = {}, seen: string[] = []) => { const d = emptyDB(); d.users.a = { ...user('a'), ...more }; d.users.a.learn.seen = seen; d.me = 'a'; return d; };

@@ -59,7 +59,7 @@ function Card({ c, ws, map }: { c: Course; ws: string[]; map: Map_ }) {
   );
 }
 export const LecturesNav = ({ at }: { at: 'you' | 'all' | 'reels' }) => (
-  <nav className="seg lec-nav" aria-label="Lectures">{([['you', 'For you', '/lectures'], ['all', 'Courses', '/lectures/all'], ['reels', 'Reels', '/reels']] as const).map(([k, t, to]) => <a key={k} href={'#' + to} aria-current={at === k ? 'page' : undefined}>{t}</a>)}</nav>
+  <nav className="seg lec-nav" aria-label="Lectures">{([['you', 'For you', '/lectures'], ['reels', 'Reels', '/reels'], ['all', 'Courses', '/lectures/all']] as const).map(([k, t, to]) => <a key={k} href={'#' + to} aria-current={at === k ? 'page' : undefined}>{t}</a>)}</nav>
 );
 
 export function Catalogue({ browse, query }: { browse: boolean; query: URLSearchParams }) {

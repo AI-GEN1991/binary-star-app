@@ -1,5 +1,6 @@
 /* Everything the app remembers, in this browser only. One JSON record, shared by all open tabs. */
 import { useSyncExternalStore } from 'react';
+import { MENTOR_ENTRY } from '../config';
 
 export type Answer = { id: string; ok: boolean; q: string; a: string };
 export type Learn = {
@@ -38,6 +39,7 @@ function load(): DB {
       for (const u of Object.values(d.users || {}) as { role: string; name: string }[]) if (u.role === 'teacher') { u.role = 'mentor'; if (u.name === 'Teacher') u.name = 'Mentor'; }   // the word older versions saved
       for (const u of Object.values(d.users || {}) as User[]) u.learn = { ...freshLearn(), ...u.learn };
       d.guest = { ...freshLearn(), ...d.guest };
+      if (!MENTOR_ENTRY && d.users?.[d.me]?.role === 'mentor') d.me = null;   // opened before the published app left the mentor out
       return { ...emptyDB(), ...d };
     }
   } catch { /* unreadable: start clean */ }

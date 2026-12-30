@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { addProfile, enter, openMentor } from '../lib/actions';
+import { MENTOR_ENTRY } from '../config';
 import { useDB } from '../lib/store';
 import { Ember } from './Ember';
 import { Face } from './Face';
@@ -37,10 +38,10 @@ export function Gate({ onDone, onClose }: { onDone: () => void; onClose?: () => 
             <p className="err" role="alert">{err}</p>
           </div>
         )}
-        <div className="gate-foot">
+        {(known.length > 0 || MENTOR_ENTRY) && <div className="gate-foot">
           {known.length > 0 && <button type="button" className="txt" onClick={() => { setAdding(!adding); setErr(''); }}>{adding ? 'Pick a name instead' : 'Add someone'}</button>}
-          <button type="button" className="txt" onClick={() => done(openMentor())}>I am the mentor</button>
-        </div>
+          {MENTOR_ENTRY && <button type="button" className="txt" onClick={() => done(openMentor())}>I am the mentor</button>}
+        </div>}
         <p className="gate-note">Saved on this device only. <a href="#/privacy" onClick={onClose}>Privacy</a></p>
       </main>
     </div>

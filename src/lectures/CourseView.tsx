@@ -83,11 +83,11 @@ export function CourseView({ course, vid }: { course: Course; vid?: string }) {
                         <button type="button" className="lec-b" aria-expanded={on} onClick={() => play(part.id, v, true)}>
                           <Trail i={i} last={i === part.ids.length - 1}><b>{i + 1}</b>{cur && !on && <span className="here"><Ember size="sm" /></span>}</Trail>
                           <span className="lec-t">{lec.title}<small><span>{lec.time}</span>{l.best[v] && <span className="lec-s full">Solved</span>}{access === 'plan' && <span>Free video</span>}</small></span></button>
-                        {on && <Player videos={versions(v)} autoplay line={line} say={say} onStart={() => setReady(false)} onEnd={() => { visit(v); setReady(true); say(access === 'plan' ? 'Lecture done! On to the next one?' : 'Lecture done! Ready for 3 questions?', 'fire', 15000); }}>
+                        {on && <Player videos={versions(v)} autoplay line={line} say={say} onStart={() => setReady(false)} onEnd={() => { visit(v); setReady(true); say('Well done! Ready for 3 questions?', 'fire', 15000); }}>
                           <div className={'lec-quiz after' + (ready ? ' ready' : '')}>
-                            {access === 'plan'
-                              ? <><div><strong>{nx ? 'Next lecture' : 'Last lecture'}</strong><span>The quiz here is part of <button type="button" className="txt inl" onClick={app.askPlan}>Full practice</button></span></div>{nx ? <button type="button" className="btn btn-solid" onClick={() => { visit(v); play(nx.part, nx.vid); }}>Next lecture</button> : <button type="button" className="btn btn-solid" onClick={() => { visit(v); setPlaying(null); }}>Finish</button>}</>
-                              : <><div><strong>Quick quiz</strong><span>{access === 'join' ? 'Subscribe for free to keep practising' : '3 questions on this lecture'}</span></div><button type="button" className="btn btn-solid" onClick={() => ask({ kind: 'lecture', vid: v, part, course })}>{access === 'join' ? 'Subscribe' : 'Take the quiz'}</button></>}
+                            <div><strong>Quick quiz</strong><span>{access === 'plan' ? 'Part of Full practice' : access === 'join' ? 'Subscribe for free to keep practising' : '3 questions on this session'}</span></div>
+                            <button type="button" className="btn btn-solid" onClick={() => ask({ kind: 'lecture', vid: v, part, course })}>{access === 'join' ? 'Subscribe' : 'Take the quiz'}</button>
+                            {access === 'plan' && <button type="button" className="txt lec-on" onClick={() => { visit(v); if (nx) play(nx.part, nx.vid); else setPlaying(null); }}>{nx ? 'Go on without the quiz' : 'Finish without the quiz'}</button>}
                           </div></Player>}
                       </li>
                     ];

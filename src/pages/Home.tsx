@@ -33,8 +33,8 @@ export function Home({ me }: { me: User }) {
       )}
       {!next && !full && <section className="pbook"><div><h2>Ready for more?</h2><p>Full practice opens the rest of the worksheets and quizzes.</p></div><button type="button" className="btn btn-solid" onClick={app.askPlan}>See Full practice</button></section>}
       <div className="also">
-        <a className="pick" href={course ? `#/course/${course.id}/${vid}` : '#/lectures'}><Cover art={course ? artOf(course.id) : 'net'} hue={course ? course.cat : 'deep-learning'} /><b><small>Lecture</small><span>{vid ? lecture(vid).title : 'Pick your first lecture'}</span></b></a>
-        <a className="pick" href="#/reels"><Cover art="film" hue="computer-vision" /><b><small>Only have a minute?</small><span>Watch a Reel</span></b></a>
+        <a className="pick" href="#/reels"><Cover art="film" hue="computer-vision" /><b><small>First, a Short</small><span>A minute to get the idea</span></b></a>
+        <a className="pick" href={course ? `#/course/${course.id}/${vid}` : '#/lectures'}><Cover art={course ? artOf(course.id) : 'net'} hue={course ? course.cat : 'deep-learning'} /><b><small>Then a lecture</small><span>{vid ? lecture(vid).title : 'Pick your first lecture'}</span></b></a>
       </div>
     </div></main>
   );

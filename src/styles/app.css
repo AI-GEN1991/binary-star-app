@@ -408,7 +408,8 @@ body.viewing .frame { z-index: auto; }
 .yt-comment[aria-expanded="true"] { background: var(--accent-soft) !important; color: var(--accent-2) !important; }
 .yt-links button.pop { animation: pop-btn .5s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes pop-btn { 30% { transform: scale(.9); } 60% { transform: scale(1.12); } }
-.lec-quiz.after { border: 2px solid transparent; }
+.lec-quiz.after { flex-wrap: wrap; border: 2px solid transparent; }
+.lec-quiz .lec-on { flex-basis: 100%; }
 .lec-quiz.after.ready { border-color: var(--h); animation: ready 1s ease-in-out 3; }
 @keyframes ready { 50% { border-color: transparent; } }
 .cmt { margin-top: 12px; padding: 16px; border-radius: var(--r2); background: var(--raise); animation: say-in .3s ease; }

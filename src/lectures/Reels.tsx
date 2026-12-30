@@ -14,10 +14,10 @@ import { ENDED, PLAYING, YouTube } from '../ui/YouTube';
 import { QuestionCard, resetStreak } from './QuestionCard';
 import { Trail } from './signs';
 
-type Plan = { title: string; ids: string[]; ask: string[]; one: boolean };
+type Plan = { title: string; ids: string[]; one: boolean };
 function plan(want: string): Plan | null {
   const d = getDB(), subs = reelGroups(learnOf(d)).flatMap((g) => g.subs), sub = subs.find((x) => x.id === want);
-  const make = (title: string, ids: string[], been: string[], one = false): Plan => { const list = [...ids.filter((v) => !been.includes(v)), ...ids.filter((v) => been.includes(v))]; return { title, ids: list, ask: list.filter((v) => practice(d, v) !== 'plan'), one }; };
+  const make = (title: string, ids: string[], been: string[], one = false): Plan => { const list = [...ids.filter((v) => !been.includes(v)), ...ids.filter((v) => been.includes(v))]; return { title, ids: list, one }; };
   if (sub) return make(sub.title, sub.ids, sub.been);
   const v = want.replace(/^one-/, '');
   if (v !== want && isLecture(v) && isReel(v)) return make('Short', [v], [], true);
@@ -63,8 +63,8 @@ function ReelMap() {
 }
 function Feed({ want, onSolved, onClose }: { want: string; onSolved: () => void; onClose: () => void }) {
   const [p] = useState(() => plan(want)!), [run] = useState(newId), [at, setAt] = useState(0), [seen, setSeen] = useState<number[]>([]), box = useRef<HTMLDivElement>(null), db = useDB(), app = useApp();
-  // a video, then its question; videos whose quiz belongs to Full practice simply lead to the next one
-  const cards = p.ids.flatMap((v) => [{ v, ask: false }, ...(p.ask.includes(v) ? [{ v, ask: true }] : [])]), end = cards.length - 1;
+  // every video is followed by its question
+  const cards = p.ids.flatMap((v) => [{ v, ask: false }, { v, ask: true }]), end = cards.length - 1;
   const to = (i: number) => (i <= end ? box.current?.children[i]?.scrollIntoView({ behavior: smooth() }) : p.one ? onClose() : go('/reels'));
   const endName = p.one ? 'Back to my course' : 'Back to the map';
   useEffect(() => {
@@ -83,17 +83,18 @@ function Feed({ want, onSolved, onClose }: { want: string; onSolved: () => void;
   return (
     <div className="reels-feed" ref={box} tabIndex={-1}>
       {cards.map(({ v, ask }, i) => {
-        const title = lecture(v).title.replace(/ #Shorts$/, ''), quiz = cards[i + 1]?.ask;
+        const title = lecture(v).title.replace(/ #Shorts$/, ''), access = practice(db, v);
         if (!ask) return (
           <section className="reel" key={i} data-i={i} aria-label={title}>
             <div className="reel-v">{at === i && <YouTube id={v} title={title} autoplay onState={(s) => { if (s === PLAYING) watched(v); if (s === ENDED) { visit(v); if (i < end) to(i + 1); } }} />}</div>
-            <div className="reel-p"><h2>{title}</h2><div className="reel-b"><span className="yt-links"><Like vid={v} /></span><button type="button" className="btn btn-solid" onClick={() => { if (!quiz) visit(v); to(i + 1); }}>{quiz ? 'Quiz me' : i < end ? 'Next reel' : endName}</button></div></div>
+            <div className="reel-p"><h2>{title}</h2><div className="reel-b"><span className="yt-links"><Like vid={v} /></span><button type="button" className="btn btn-solid" onClick={() => to(i + 1)}>{access === 'plan' ? 'Next' : 'Quiz me'}</button></div></div>
           </section>
         );
         const next = (solved: boolean) => <button type="button" className={'btn' + (solved ? ' btn-solid' : '')} onClick={() => to(i + 1)}>{i === end ? endName : solved ? 'Next reel' : 'Skip'}</button>;
         return (
           <section className="reel reel-q" key={i} data-i={i} aria-label="Question">
-            {practice(db, v) === 'join' ? <div className="qz-in"><Ember size="lg" mood="happy" /><h2 className="qz-q">Nice start!</h2><p className="qz-p">Subscribe once to keep the questions coming. It’s free, and the videos stay open.</p><div className="reel-n"><button type="button" className="btn btn-solid" onClick={() => app.askJoin()}>Subscribe for free</button></div><div className="reel-n">{next(false)}</div></div>
+            {access === 'plan' ? <div className="qz-in"><Ember size="lg" mood="happy" /><h2 className="qz-q">Well watched!</h2><p className="qz-p">This question is part of Full practice. The videos stay free.</p><div className="reel-n"><button type="button" className="btn btn-solid" onClick={() => { visit(v); to(i + 1); }}>{i === end ? endName : 'Next reel'}</button></div><div className="reel-n"><button type="button" className="btn" onClick={app.askPlan}>See Full practice</button></div></div>
+              : access === 'join' ? <div className="qz-in"><Ember size="lg" mood="happy" /><h2 className="qz-q">Nice start!</h2><p className="qz-p">Subscribe once to keep the questions coming. It’s free, and the videos stay open.</p><div className="reel-n"><button type="button" className="btn btn-solid" onClick={() => app.askJoin()}>Subscribe for free</button></div><div className="reel-n">{next(false)}</div></div>
               : seen.includes(i) && <Ask vid={v} keys={at === i} onSolved={(a) => { recall(a); visit(v); saveResult(run, 'Reels', [a]); onSolved(); }} next={next} />}
           </section>
         );

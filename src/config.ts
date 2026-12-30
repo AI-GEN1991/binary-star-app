@@ -4,6 +4,10 @@ export const MENTOR = 'Ashwini';
 const BACKWARDS = 'moc.liamg@19ruhtamhsa';
 export const mentorEmail = () => Array.from(BACKWARDS).reverse().join('');
 
+/* The mentor's way in. Profiles have no password, so the published app leaves it out: only `npm run dev` has it.
+   Turn it on for everyone only after real sign-in is added. */
+export const MENTOR_ENTRY = import.meta.env.DEV;
+
 /* Links shown in the app. Leave one empty to hide it. */
 export const YOUTUBE_URL = 'https://www.youtube.com/@91_ashu';
 export const INSTAGRAM_URL = '';

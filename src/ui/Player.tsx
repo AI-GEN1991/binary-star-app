@@ -11,6 +11,7 @@ import { ENDED, PLAYING, YouTube } from './YouTube';
 
 export type Line = { text: string; mood: Mood; extra?: ReactNode; n: number };
 export type Say = (text: string, mood?: Mood, ms?: number, extra?: ReactNode) => void;
+/* A session plays its Short first and moves on to the lecture by itself. */
 /** What the dragon on the video says; it goes quiet again after a few seconds. */
 export function useSay(): [Line, Say] {
   const [line, set] = useState<Line>({ text: '', mood: 'idle', n: 0 }), t = useRef(0);
@@ -32,7 +33,7 @@ export function Player({ videos, autoplay, showTitle, line, say, onStart, onEnd,
     <div className="player has-perch">
       <div className="perch">{line.text && <div className="px-bubble perch-say" role="status"><span>{line.text}</span>{line.extra}</div>}<Ember size="sm" mood={line.mood} tick={line.n} /></div>
       {videos.length > 1 && <div className="player-tabs" role="tablist" aria-label="Versions">{videos.map((x, k) => <button type="button" role="tab" key={x.id} aria-selected={k === i} onClick={() => setI(k)}>{x.label || 'Lecture ' + (k + 1)}</button>)}</div>}
-      <div className="frame" ref={frame}><YouTube id={v.id} title={v.title} autoplay={autoplay} onState={(s) => { if (s === PLAYING) { watched(v.id); say(''); onStart?.(); } if (s === ENDED) onEnd(v.id); }} /></div>
+      <div className="frame" ref={frame}><YouTube id={v.id} title={v.title} autoplay={autoplay} onState={(s) => { if (s === PLAYING) { watched(v.id); say(''); onStart?.(); } if (s === ENDED) { if (v.label === 'Short' && videos[i + 1]?.label === 'Lecture') { setI(i + 1); say('That was the idea. Now the lecture!', 'happy'); } else onEnd(v.id); } }} /></div>
       <div className="player-foot">
         {showTitle && <strong>{v.title}</strong>}
         <span className="yt-links">
