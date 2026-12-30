@@ -82,6 +82,7 @@ export const courseById = (id: string) => COURSES.find((c) => c.id === id);
 export type Question = { id: string; text: string; options: string[]; why: string };
 const TOPICS: Record<string, string[][]> = { ...(quiz.topics as Record<string, string[][]>), ...MORE.topics };
 export const topicQuestions = (topic: string) => TOPICS[topic].map((_, i) => topic + (i + 1));
+export const QUESTION_IDS = Object.keys(TOPICS).flatMap(topicQuestions);
 export function question(id: string): Question | null {
   const m = /^([a-z]+)(\d+)$/.exec(id), x = m && TOPICS[m[1]]?.[+m[2] - 1];
   return x ? { id, text: x[0], options: x.slice(1, 5), why: x[5] } : null;

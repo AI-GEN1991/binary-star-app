@@ -1,7 +1,7 @@
 # Binary Star app
 
 React version of the Binary Star site: lectures that each come with a quiz and a one-page worksheet, Reels, leaderboard and the class dashboard.
-Everything a person does is saved in their own browser. There is no server, no sign-in service and no Google Sheet.
+Everything a person does is saved in their own browser. The only thing that can leave it is an anonymous count, and only after the person says yes (see Lesson insights).
 
 ## What is open
 
@@ -31,6 +31,17 @@ GitHub Pages serves the `gh-pages` branch.
 
 All paths are relative and pages use `#` addresses, so it works at any address, such as `https://name.github.io/repo/`.
 
+## Lesson insights
+
+`#/insights` shows the mentor what to improve: videos people leave, questions they miss, where they stop in a course and busy days. Nothing links to it; the mentor opens the address and signs in with Google.
+
+- Learners are asked first (`src/ui/Share.tsx`) and can switch it off on the You page. After a yes, the app adds 1 to a total. No name, email, nickname, device number or list of steps is sent (`src/lib/insights.ts`).
+- The totals are in Firestore under `insights`. `database/insights.rules` lets anyone add 1 to a total that exists, and lets only the mentor read or set them. Put the mentor's address in place of `mentor@example.com` in the Firebase console, never here.
+- Results counted fewer than 10 times stay hidden (`src/mentor/report.ts`).
+- To start: publish the rules, open `#/insights`, press "Set up", then set `COUNTING` to `true` in `src/config.ts` and publish the app.
+- Try it without the real totals: `npm run totals` (or `npm run totals sample`) next to `npm run dev`, then "Practice sign-in". The tests and the practice server run the real rules file.
+- After adding videos or questions, open `#/insights` and press "Add them".
+
 ## What "local" means
 
 - Each device has its own data. The mentor's dashboard shows students who used the same browser, not a whole class across devices.
@@ -46,6 +57,8 @@ All paths are relative and pages use `#` addresses, so it works at any address, 
 | `src/pages` | Home, You, Contact, Privacy |
 | `src/lectures` | Course list, course map, quiz, worksheet, Reels |
 | `src/dash` | Class dashboard and the sample class |
+| `src/mentor` | Lesson insights: sign-in, reading and the report |
+| `database` | Rules for the anonymous totals |
 | `src/ui` | Shared parts: player, comments, Ember, dialogs |
 | `scripts/worksheets` | The text and pictures of every worksheet |
 | `public` | Icons |

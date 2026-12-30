@@ -1,6 +1,8 @@
 import { Answer, DB, Learn, Role, freshLearn, getDB, learnOf, meOf, update } from './store';
+import { COUNTING } from '../config';
 import { remember } from './learn';
 import { taken } from './board';
+import { plus, send } from './insights';
 import { sessionOf } from '../data/content';
 import { dayNo, newId } from './util';
 
@@ -54,16 +56,25 @@ export function takeNick(nick: string) {
 export const leaveBoard = () => update((d) => { if (d.me) delete d.nicks[d.me]; });
 export const removeNick = (uid: string) => update((d) => { d.blocked.push(d.nicks[uid]); delete d.nicks[uid]; });
 
+/* ---------- anonymous totals: only after a yes ---------- */
+export const setShare = (on: boolean) => learn((l) => { l.share = on; });
+function count(id: string, b: boolean) {
+  const me = meOf(getDB()), l = me?.learn;
+  if (!COUNTING || !l?.share || me?.role !== 'student') return;
+  const list = plus(l.sent || {}, id, b);
+  if (list.length && learn((x) => { (x.sent ??= {})[id] = b ? 2 : 1; })) send(list);
+}
+
 /* ---------- lectures and quizzes ---------- */
 export const visit = (vid: string) => learn((l) => { l.trail[sessionOf(vid)] = 1; });
 /** A video started playing. Its short and music versions count as the same lecture. */
-export const watched = (vid: string) => { const s = sessionOf(vid), now = learnOf(getDB()); if (!now.plays[vid] || !now.seen.includes(s)) learn((l) => { l.plays[vid] ??= 1; if (!l.seen.includes(s)) l.seen.push(s); }); };
+export const watched = (vid: string) => { const s = sessionOf(vid), now = learnOf(getDB()); if (!now.plays[vid] || !now.seen.includes(s)) learn((l) => { l.plays[vid] ??= 1; if (!l.seen.includes(s)) l.seen.push(s); }); count('v_' + vid, false); };
 /** A video played to its end. */
-export const ended = (vid: string) => { if (learnOf(getDB()).plays[vid] !== 2) learn((l) => { l.plays[vid] = 2; }); };
+export const ended = (vid: string) => { if (learnOf(getDB()).plays[vid] !== 2) learn((l) => { l.plays[vid] = 2; }); count('v_' + vid, true); };
 export const met = () => { if (!learnOf(getDB()).met) learn((l) => { l.met = true; }); };
 export const opened = (course: string) => learn((l) => { l.last = course; l.met = true; });
 export const told = () => learn((l) => { l.told = true; });
-export const recall = (a: Answer) => learn((l) => remember(l, a));
+export const recall = (a: Answer) => { learn((l) => remember(l, a)); count('q_' + a.id, !a.ok); };
 export function finishQuiz(o: { key: string; score: number; total: number; course?: string; lecture?: string; count: boolean; first: boolean }) {
   learn((l) => {
     if (o.lecture && o.course && o.first) l.pace[o.course] = [...(l.pace[o.course] || []), o.score].slice(-3);

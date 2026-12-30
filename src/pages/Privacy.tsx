@@ -1,10 +1,13 @@
+import { COUNTING, MENTOR } from '../config';
+
 export function Privacy() {
   return (
     <main id="main" tabIndex={-1} className="wrap contact">
       <a className="back" href="#/you">You</a>
       <article className="contact-card privacy">
         <h1 className="contact-title">Privacy</h1>
-        <p>In this version everything stays in this browser, on this device. Nothing you do here is sent to a server.</p>
+        {COUNTING ? <p>What you do here stays in this browser, on this device. Only if you say yes, anonymous counts are shared too.</p>
+          : <p>In this version everything stays in this browser, on this device. Nothing you do here is sent to a server.</p>}
         <h2>What is stored</h2>
         <ul>
           <li>The <strong>name</strong> you type, and your <strong>email</strong> if you add one.</li>
@@ -15,10 +18,23 @@ export function Privacy() {
         </ul>
         <h2>Who can see it</h2>
         <p>Anyone who uses this browser: profiles have no password. The mentor’s dashboard shows names, progress, quiz answers and messages. The leaderboard shows nicknames and scores only.</p>
+        {COUNTING && <>
+          <h2>Anonymous counts, only if you say yes</h2>
+          <p>They show {MENTOR}, who runs this app, which lessons need work. The app adds 1 to a total when you:</p>
+          <ul>
+            <li><strong>start or finish</strong> a video</li>
+            <li><strong>answer</strong> a question for the first time, and whether you missed it</li>
+          </ul>
+          <p>It also adds 1 to that day of the week. No name, email, nickname or device number is sent, and nothing links your counts to each other or to you.</p>
+          <p>The totals are kept in Google’s Firebase database. Like any website, Google receives your internet address when a count is sent. We do not save it with the totals.</p>
+          <p>Only the mentor can read the totals. A result shows after at least 10 counts. They are kept until the mentor starts a fresh count.</p>
+          <p>Said yes and changed your mind? Open You and switch off “Help improve lessons”. Counting stops at once. Earlier counts cannot be taken out, because nothing shows which ones were yours.</p>
+          <p>If you are under 18, ask a parent before you say yes. The app works the same if you say no.</p>
+        </>}
         <h2>Videos</h2>
         <p>Lectures play through YouTube’s privacy-enhanced player (youtube-nocookie.com). When you play one, YouTube’s own privacy policy applies.</p>
         <h2>Removing your data</h2>
-        <p>Open You and choose “Delete my data”. Clearing this browser’s site data removes everything.</p>
+        <p>Open You and choose “Delete my data”. Clearing this browser’s site data removes everything. Questions? Write to us on the <a href="#/contact">Contact page</a>.</p>
         <h2>Fonts and code by others</h2>
         <p>The app uses open fonts and code. <a href="licences.txt">Read their licences</a>.</p>
       </article>

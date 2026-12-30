@@ -6,6 +6,7 @@ import { useHue } from '../lib/theme';
 import { useApp } from '../ui/app-context';
 import { Face } from '../ui/Face';
 import { Icon } from '../ui/icons';
+import { ShareSwitch } from '../ui/Share';
 import { SOCIAL } from '../ui/Social';
 import { Board } from './Board';
 import { Week } from './Week';
@@ -22,6 +23,7 @@ export function You({ me }: { me: User }) {
         <button type="button" onClick={app.pickColour}>{Icon.colour}Colour<small>{hue[1]}</small></button>
         {PAID_PRACTICE && !mentor && <button type="button" onClick={app.askPlan}>Full practice<small>{me.plan ? 'Open' : me.asked ? 'Asked' : 'See what’s inside'}</small></button>}
         {SOCIAL.map((x) => <a key={x.key} href={x.url} target="_blank" rel="noopener">{x.icon}{x.name}</a>)}
+        <ShareSwitch me={me} />
         <a href="#/contact">Contact us</a>
         <a href="#/privacy">Privacy</a>
         <button type="button" onClick={() => { leave(); go('/'); }}>Switch person</button>

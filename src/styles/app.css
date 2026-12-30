@@ -817,3 +817,37 @@ body:has(.quiz[open]), body:has(.reels[open]), body:has(.sheet[open]), body.view
   .paper li > i { flex: 1; min-height: 9mm; margin: 0 0 2mm; border-bottom: .3mm solid #cfc6bb; }
   .paper footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 1mm 6mm; padding-bottom: 2mm; border-bottom: .3mm dashed #a79d92; color: #5c534a; font-size: 8.5pt; line-height: 1.35; transform: rotate(180deg); }
 }
+
+/* the question before anything is counted, on Home */
+.ask { grid-column: 1 / -1; padding: 22px; border-radius: var(--r); background: var(--card); }
+.ask h2 { font-size: 1.3rem; }
+.ask p { max-width: 60ch; margin: 6px 0 16px; color: var(--muted); }
+.ask div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 360px; }
+
+/* the mentor's insights */
+.insights { max-width: 760px; }
+.in-lead { margin: 6px 0 22px; color: var(--muted); }
+.in-gate { display: grid; justify-items: center; gap: 14px; padding: 28px 0; text-align: center; }
+.in-c { margin-bottom: 14px; padding: 22px; border-radius: var(--r); background: var(--card); }
+.in-c h2 { font-size: 1.3rem; }
+.in-c > p { margin: 4px 0 0; color: var(--muted); }
+.in-c .btn { margin-top: 16px; }
+.in-c ul, .in-c ol { margin: 14px 0 0; padding: 0; list-style: none; }
+.in-c ul li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.in-c li a, .in-c li strong { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.in-c li small { display: block; margin-top: 2px; color: var(--muted); font-size: .92rem; }
+.in-c li b { font-variant-numeric: tabular-nums; }
+.in-m { grid-column: 1 / -1; height: 6px; overflow: hidden; border-radius: 3px; background: var(--track); }
+.in-m i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.in-c ul.in-d li { grid-template-columns: 6.2em minmax(0, 1fr) 3em; align-items: center; padding: 8px 0; border: 0; }
+.in-d .in-m { grid-column: auto; }
+.in-d b { text-align: right; }
+.in-do { background: var(--hero); }
+.in-do li { padding: 12px 0; border-top: 1px solid var(--edge); }
+.in-do li:first-child { border-top: 0; padding-top: 0; }
+.in-do li > * { display: block; }
+.in-do li strong { color: var(--hero-pop); }
+.in-do li a, .in-do li span { margin-top: 2px; font-weight: 500; }
+.in-do li small { color: var(--hero-muted); }
+.in-n { margin: 14px 0 0; color: var(--muted); font-size: .95rem; }
+.insights .links { margin-top: 22px; }

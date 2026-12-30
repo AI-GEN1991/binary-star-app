@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MENTOR_ENTRY } from '../config';
+import { COUNTING, MENTOR_ENTRY } from '../config';
 import { Course, Part, Question, lecture, question, questionsOf, topicQuestions } from '../data/content';
 import { finishQuiz, recall, saveResult, told } from '../lib/actions';
 import { burst } from '../lib/fx';
@@ -63,7 +63,7 @@ export function Quiz({ spec, after, onClose }: { spec: QuizSpec; after?: AfterQu
       <div className="qz-ember"><Ember size="lg" mood="happy" /></div>
       <h2 tabIndex={-1}>{n} small {n === 1 ? 'question' : 'questions'}</h2>
       <p className="qz-p">No timer. If you miss one, you get a hint and another go.</p>
-      <p className="qz-p">{!me ? 'Without a profile, your result is not saved.' : MENTOR_ENTRY ? 'Your mentor will see your name, score and first answers.' : 'Your result stays on this device.'}</p>
+      <p className="qz-p">{!me ? 'Without a profile, your result is not saved.' : MENTOR_ENTRY ? 'Your mentor will see your name, score and first answers.' : COUNTING && me.learn.share ? 'Your result stays on this device. Only anonymous counts are shared.' : 'Your result stays on this device.'}</p>
       <button type="button" className="btn btn-solid" onClick={() => { if (me) told(); setStep(0); }}>Start</button>
       {!me && <button type="button" className="btn" onClick={then(app.askProfile)}>Choose a profile first</button>}
     </div>

@@ -13,6 +13,8 @@ export type Learn = {
   day: [number, number] | null;                // [day, lectures finished that day]
   last: string;                                // course opened last
   met: boolean;                                // has opened a course or Reels before
+  share?: boolean;                             // anonymous counts: yes or no; empty until asked
+  sent?: Record<string, 1 | 2>;                // what was already counted, so nothing counts twice
   told: boolean;                               // has seen the note about what the mentor gets
 };
 export type Role = 'student' | 'mentor';

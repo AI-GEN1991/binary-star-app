@@ -1,0 +1,19 @@
+    // Learning insights: anonymous totals. Paste inside  match /databases/{database}/documents { ... }
+    // Every document is { a, b }. v_<video>: started, finished. q_<question>: answered, missed on the first try. t_<weekday>: videos, questions.
+    match /insights/{id} {
+      function mentor() {
+        return request.auth != null && request.auth.token.email == 'mentor@example.com' && request.auth.token.email_verified == true;
+      }
+      // anyone may add 1 to a total that already exists, and nothing else
+      function plusOne() {
+        let was = resource.data;
+        let now = request.resource.data;
+        return now.keys().hasOnly(['a', 'b']) && now.keys().hasAll(['a', 'b'])
+          && now.a is int && now.b is int
+          && now.a >= was.a && now.a <= was.a + 1
+          && now.b >= was.b && now.b <= was.b + 1
+          && now.a + now.b > was.a + was.b;
+      }
+      allow read, create, delete: if mentor();
+      allow update: if mentor() || plusOne();
+    }

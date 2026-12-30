@@ -3,6 +3,7 @@ import { progressMap, resume } from '../lib/learn';
 import { User } from '../lib/store';
 import { artOf } from '../ui/art';
 import { Cover } from '../ui/Cover';
+import { ShareCard } from '../ui/Share';
 
 export function Home({ me }: { me: User }) {
   const map = progressMap(me.learn), begun = resume(me.learn, map), course = begun || COURSES.find((c) => map[c.id].next), first = me.role === 'mentor' ? '' : me.name.split(/\s+/)[0];
@@ -30,6 +31,7 @@ export function Home({ me }: { me: User }) {
         <a className="pick" href="#/reels"><Cover art="film" hue="computer-vision" /><b><small>Only a minute?</small><span>Watch a Short</span></b></a>
         <a className="pick" href="#/lectures/all"><Cover art="net" hue="deep-learning" /><b><small>Something else</small><span>See all courses</span></b></a>
       </div>
+      <ShareCard me={me} />
     </div></main>
   );
 }

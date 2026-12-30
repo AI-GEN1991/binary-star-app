@@ -20,3 +20,11 @@ export const PAID_PRACTICE: boolean = false;
    While they are empty, students ask for access and the mentor opens it on the class dashboard. */
 export const PLAN_PRICE = '';
 export const PLAN_PAY_URL = '';
+
+/* Anonymous totals for better lessons (src/lib/insights.ts). The published app asks learners and counts only while COUNTING is true.
+   Turn it on after the rules in database/insights.rules are published and the mentor has pressed "Set up" on #/insights. */
+export const COUNTING: boolean = import.meta.env.DEV;
+/* The Firebase project of the site. A web key is public by design: the database rules and the allowed addresses protect the data. */
+export const FIREBASE = { apiKey: 'AIzaSyCkMND7KgWiPiZ7LrXy9FLYtKLAKw0nC-I', authDomain: 'practice-minutes-worksheets.firebaseapp.com', projectId: 'practice-minutes-worksheets', appId: '1:66505241252:web:3bb838fa5b579f43ef6c31' };
+/* `npm run dev` never touches the real totals: it talks to the practice server, `npm run totals`. */
+export const INSIGHTS_API = import.meta.env.DEV ? 'http://localhost:8199/v1' : 'https://firestore.googleapis.com/v1';

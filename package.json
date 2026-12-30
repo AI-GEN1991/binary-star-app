@@ -12,11 +12,13 @@
     "import": "node scripts/import-content.mjs",
     "channel": "node scripts/channel.mjs",
     "worksheets": "node scripts/worksheets.mjs",
+    "totals": "node scripts/totals.mjs",
     "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^6.0.2",
     "@fontsource-variable/figtree": "^6.0.0",
+    "firebase": "^13.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
