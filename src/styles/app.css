@@ -192,7 +192,6 @@ body:not(.browse) .find .search { display: none; }
 .cats i { position: relative; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: conic-gradient(var(--h) var(--pct, 0%), var(--raise) 0); }
 .cats i::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; border: 3px solid var(--bg); background: var(--hb); }
 .cats i svg { position: relative; width: 21px; height: 21px; color: var(--h); }
-.cats button:first-child { --h: var(--ink); --hb: var(--raise); }
 .cats button[aria-pressed="true"] { color: var(--ink); }
 .cats button[aria-pressed="true"] i::before { background: var(--h); }
 .cats button[aria-pressed="true"] i svg { color: var(--bg); }
@@ -383,7 +382,7 @@ body:has(.quiz[open]), body:has(.reels[open]), body:has(.sheet[open]), body.view
 
 .reels-feed { flex: 1; min-height: 0; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; outline: 0; }
 .reels-feed::-webkit-scrollbar { display: none; }
-.reel { display: flex; flex-direction: column; align-items: center; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.reel { position: relative; /* keeps hidden labels inside, or they stretch the pop-up and push its top bar away */ display: flex; flex-direction: column; align-items: center; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
 
 .reel-q { overflow-y: auto; }
 .reel-q .qz-in { width: min(100%, 560px); margin: auto; }
@@ -769,7 +768,6 @@ body:has(.quiz[open]), body:has(.reels[open]), body:has(.sheet[open]), body.view
 .hero .go-i { position: relative; flex: none; width: var(--play); height: var(--play); background: var(--accent); color: var(--on-accent); transition: transform .2s var(--ease); }
 .hero:hover { color: var(--ink); }
 .hero:hover .go-i { transform: scale(1.08); }
-.hero:active, .tall-t:active, .mix:active, .ct:active { transform: scale(.985); }
 .row-h { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
 .row-h h2, .shorts h2 { font-size: 1.5rem; }
 .row-h a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
@@ -780,7 +778,6 @@ body:has(.quiz[open]), body:has(.reels[open]), body:has(.sheet[open]), body.view
 .tall-t:hover { color: var(--ink); }
 .tall-t b { position: relative; font: 600 1.02rem/1.2 var(--head); overflow-wrap: anywhere; }
 .tall-t .go-i { position: absolute; left: 12px; top: 12px; width: 34px; height: 34px; background: rgba(0, 0, 0, .5); color: #fff; }
-.wide-r > .ct { width: 210px; }
 .recall { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 0 20px; border: 0; border-radius: var(--r); background: var(--accent-soft); color: var(--accent-2); font: 700 1.15rem var(--head); text-align: left; }
 .recall b { flex: 1; }
 .recall svg { width: 24px; height: 24px; }
@@ -806,15 +803,6 @@ body:has(.quiz[open]), body:has(.reels[open]), body:has(.sheet[open]), body.view
 .sort select { width: 100%; background-color: var(--raise); }
 .cts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; margin: 8px 0 0; padding: 0; list-style: none; }
 .chips + .cts { margin-top: 18px; }
-.ct { position: relative; transition: transform .2s var(--ease); }
-.ct-a { position: relative; overflow: hidden; border-radius: 20px; }
-.ct-a .cover { aspect-ratio: 4 / 3; border-radius: 0; }
-.ct h3 { margin-top: 10px; font-size: 1.05rem; font-weight: 600; line-height: 1.25; }
-.ct h3 a { color: var(--ink); text-decoration: none; }
-.ct h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 20px; }
-.ct h3 a:focus-visible { outline: 0; }
-.ct:has(h3 a:focus-visible) { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 20px; }
-.ct mark { border-radius: 4px; background: rgba(var(--accent-rgb), .28); color: inherit; }
 
 /* one course */
 .chead { position: relative; }
@@ -866,7 +854,7 @@ body:has(.watch[open]) { overflow: hidden; }
 .tall .clip-i { flex: none; width: min(100%, 520px); padding: 0 20px; text-align: center; }
 .tall.talking .clip-v { flex: 0 0 max(356px, 46%); }
 .tall.talking .clip-i { flex: 1; min-height: 0; overflow-y: auto; text-align: left; }
-.wide .clip-m { overflow-y: auto; overscroll-behavior: contain; }
+.wide.talking .clip-m { overflow-y: auto; }
 .wide .clip-v { width: min(100%, calc((100dvh - 290px) * 16 / 9)); min-width: min(100%, 480px); aspect-ratio: 16 / 9; }
 .wide .clip-i { width: min(100%, 760px); padding: 20px 20px 24px; }
 .clip-t { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -922,7 +910,6 @@ body:has(.watch[open]) { overflow: hidden; }
   .wide .clip-v { border-radius: 18px; }
   .cts { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 30px 20px; }
   .tall-t { width: 168px; }
-  .wide-r > .ct { width: 260px; }
   .hero { padding: 28px; }
   :root { --play: 76px; }
 }
@@ -961,3 +948,13 @@ body:has(.watch[open]) { overflow: hidden; }
 @media (min-width: 900px) { .clips { grid-template-columns: 1fr 1fr; gap: 14px; } }
 @media (min-width: 900px) { .chead { position: sticky; } }
 @media (max-width: 350px) { .dock .btn svg { display: none; } .dock > button:not(.btn, .ico-b) { font-size: 11px; } .dock .ico-b { width: 36px; } }
+
+/* lectures look and move like Shorts */
+.cts .tall-t { width: auto; aspect-ratio: 4 / 5; }
+.wide .clip-m { justify-content: center; }
+.wide.talking .clip-m { justify-content: flex-start; }
+.wide .clip-i { padding-bottom: 8px; }
+.w-top .ico-b + .yt-links:empty { display: none; }
+@media (max-width: 420px) { .w-top:has(.seg) { gap: 2px; padding-right: 4px; padding-left: 4px; } .w-top .seg button { padding: 0 10px; font-size: .88rem; } .w-top:has(.seg) .yt-links { min-width: 0; } }
+@media (max-width: 350px) { .w-top:has(.seg button:nth-child(3)) .yt-links { display: none; } }
+.hero:active, .tall-t:active, .mix:active { transform: scale(.985); }

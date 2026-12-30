@@ -18,7 +18,7 @@ export function ShortTile({ sub, hue }: { sub: ReelGroup['subs'][number]; hue: s
 export const nextShorts = (groups: ReturnType<typeof reelGroups>) => groups.flatMap((g) => { const sub = g.subs.find((x) => x.been.length < x.ids.length); return sub ? [{ sub, hue: g.hue }] : []; });
 
 /** The map of subjects: a row of signs, each ring filling up with what is done. */
-export function Subjects({ only, on, done, all, onPick, label }: { only?: string[]; on: string[]; done: (id: string) => number; all?: boolean; onPick: (id: string) => void; label: string }) {
+export function Subjects({ only, on, done, onPick, label }: { only?: string[]; on: string[]; done: (id: string) => number; onPick: (id: string) => void; label: string }) {
   const nav = useRef<HTMLElement>(null);
   useEffect(() => {
     const n = nav.current, b = n?.querySelector<HTMLElement>('[aria-pressed="true"]');
@@ -26,8 +26,8 @@ export function Subjects({ only, on, done, all, onPick, label }: { only?: string
   }, [on.join()]);   // eslint-disable-line
   return (
     <nav className="cats" ref={nav} aria-label={label}>
-      {[...(all ? [{ id: '', title: 'All' }] : []), ...CATS.filter((c) => !only || only.includes(c.id))].map((c) => (
-        <button type="button" key={c.id} data-hue={c.id} aria-pressed={c.id ? on.includes(c.id) : !on.length} style={c.id ? pct(done(c.id)) : undefined} onClick={() => onPick(c.id)}><i aria-hidden="true"><Sign id={c.id || 'all'} /></i><span>{c.title}</span></button>
+      {CATS.filter((c) => !only || only.includes(c.id)).map((c) => (
+        <button type="button" key={c.id} data-hue={c.id} aria-pressed={on.includes(c.id)} style={pct(done(c.id))} onClick={() => onPick(c.id)}><i aria-hidden="true"><Sign id={c.id} /></i><span>{c.title}</span></button>
       ))}
     </nav>
   );

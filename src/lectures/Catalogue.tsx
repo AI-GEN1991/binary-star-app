@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CATS, COURSES, Course, lecture } from '../data/content';
-import { Map_, progressMap } from '../lib/learn';
+import { Map_, progressMap, resume } from '../lib/learn';
 import { go, keep } from '../lib/router';
 import { learnOf, useDB } from '../lib/store';
 import { smooth } from '../lib/util';
@@ -9,6 +9,7 @@ import { Cover } from '../ui/Cover';
 import { Ember } from '../ui/Ember';
 import { Icon } from '../ui/icons';
 import { Modal } from '../ui/Modal';
+import { Seen } from '../ui/Seen';
 import { Subjects } from '../ui/Tiles';
 
 /* The address keeps the search and filters, so Back, reload and sharing work: /lectures?q=pca&subject=maths */
@@ -46,24 +47,20 @@ function Lit({ text, ws }: { text: string; ws: string[] }) {
   const re = new RegExp('(' + ws.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'ig');
   return text.split(re).map((x, i) => (i % 2 ? <mark key={i}>{x}</mark> : x));
 }
+/** A course as one tall picture, like a group of Shorts. A tap plays its next session; a finished course opens its map. */
 export function CourseTile({ c, ws = [], map }: { c: Course; ws?: string[]; map: Map_ }) {
-  const p = map[c.id];
-  return (
-    <li className="ct" data-hue={c.cat} style={{ '--pct': (100 * p.done) / p.all + '%' } as React.CSSProperties}>
-      <div className="ct-a"><Cover art={artOf(c.id)} hue={c.cat} />{p.done > 0 && <i className="bar" role="img" aria-label={p.done === p.all ? 'All done' : 'Started'} />}</div>
-      <h3><a href={'#/course/' + c.id}><Lit text={c.title} ws={ws} /></a></h3>
-    </li>
-  );
+  const p = map[c.id], all = p.done === p.all;
+  return <a className="tall-t" data-hue={c.cat} href={'#/course/' + c.id + (p.next ? '/' + p.next.vid : '')} style={{ '--pct': (100 * p.done) / p.all + '%' } as React.CSSProperties}><Cover art={artOf(c.id)} hue={c.cat} /><i className="go-i" aria-hidden="true">{all ? Icon.check : Icon.play}</i><b><Lit text={c.title} ws={ws} /></b>{all ? <Seen mark /> : p.done > 0 && <i className="bar" role="img" aria-label="Started" />}</a>;
 }
 
-/** Every course as a picture. Subjects on top, search and filters one tap away. */
+/** Every course, laid out like Shorts: the subjects, one big button, then a row for each subject. A search or a filter shows its results instead. */
 export function Catalogue({ query }: { query: URLSearchParams }) {
-  const db = useDB(), map = progressMap(learnOf(db)), v = readView(query), ws = words(v.q);
-  const [text, setText] = useState(v.q), [sheet, setSheet] = useState(false), results = useRef<HTMLElement>(null);
+  const db = useDB(), l = learnOf(db), map = progressMap(l), v = readView(query), ws = words(v.q);
+  const [text, setText] = useState(v.q), [sheet, setSheet] = useState(false), results = useRef<HTMLElement>(null), [on, setOn] = useState<string>(CATS.find((c) => COURSES.some((x) => x.cat === c.id))!.id);
   useEffect(() => { if (text.trim() !== v.q.trim()) setText(v.q); /* the address changed: Back, or a cleared chip */ }, [v.q]);   // eslint-disable-line
   const set = (ch: Partial<View>) => { const to = viewPath({ ...v, ...ch }); keep('lec-list', to); go(to, true); };
   const chips: [string, () => void][] = [
-    ...(v.subject.length > 1 ? v.subject.map((x) => [CATS.find((c) => c.id === x)!.title, () => set({ subject: v.subject.filter((y) => y !== x) })] as [string, () => void]) : []),
+    ...v.subject.map((x) => [CATS.find((c) => c.id === x)!.title, () => set({ subject: v.subject.filter((y) => y !== x) })] as [string, () => void]),
     ...v.length.map((x) => [x === 'short' ? 'Up to 3 minutes' : 'Longer', () => set({ length: v.length.filter((y) => y !== x) })] as [string, () => void]),
     ...(v.mine ? [['My courses', () => set({ mine: false })] as [string, () => void]] : []), ...(v.reels ? [['With Shorts', () => set({ reels: false })] as [string, () => void]] : [])
   ];
@@ -83,6 +80,7 @@ export function Catalogue({ query }: { query: URLSearchParams }) {
   );
   const done = (id: string) => { const cs = COURSES.filter((c) => c.cat === id); return (100 * cs.reduce((a, c) => a + map[c.id].done, 0)) / cs.reduce((a, c) => a + map[c.id].all, 0); };
 
+  const rows = !ws.length && !chips.length && !v.sort, go1 = resume(l, map) || COURSES.find((c) => map[c.id].next);
   return (
     <>
       <header className="find"><div className="wrap find-in">
@@ -93,16 +91,19 @@ export function Catalogue({ query }: { query: URLSearchParams }) {
         </div>
       </div></header>
       <main id="main" tabIndex={-1} className="wrap">
-        <Subjects label="Subjects" all on={v.subject} done={done} onPick={(id) => set({ subject: !id || (v.subject.length === 1 && v.subject[0] === id) ? [] : [id] })} />
-        <div className="cat-in">
+        {rows && <Subjects label="Subjects" on={[on]} done={done} onPick={(id) => { setOn(id); document.getElementById('s-' + id)?.scrollIntoView({ behavior: smooth() }); }} />}
+        {rows ? <div className="shorts">
+          {go1 && <a className="mix" data-hue={go1.cat} href={`#/course/${go1.id}/${map[go1.id].next!.vid}`}><Cover art={artOf(go1.id)} hue={go1.cat} /><b>{map[go1.id].done ? 'Continue' : 'Start here'}</b><i className="go-i" aria-hidden="true">{Icon.play}</i></a>}
+          {CATS.map((s) => { const cs = COURSES.filter((c) => c.cat === s.id); return cs.length > 0 && <section key={s.id} id={'s-' + s.id}><h2>{s.title}</h2><div className="row">{cs.map((c) => <CourseTile key={c.id} c={c} map={map} />)}</div></section>; })}
+        </div> : <div className="cat-in">
           <section id="results" ref={results} aria-label="Courses">
             <p className="sr" role="status">{found.length + (found.length === 1 ? ' course' : ' courses')}</p>
             {chips.length > 0 && <div className="chips">{chips.map(([t, off]) => <button type="button" className="chip" key={t} aria-label={'Remove filter ' + t} onClick={off}>{t}<i aria-hidden="true" /></button>)}</div>}
-            {tiles.length > 0 && <ul className="cts">{tiles.map((c) => <CourseTile key={c.id} c={c} ws={ws} map={map} />)}</ul>}
+            {tiles.length > 0 && <div className="cts">{tiles.map((c) => <CourseTile key={c.id} c={c} ws={ws} map={map} />)}</div>}
             {clips.length > 0 && <div className="clips">{clips.map(({ c, id }) => <a className="nx" key={id} href={`#/course/${c.id}/${id}`}><Cover art={artOf(c.id)} hue={c.cat} /><b><Lit text={lecture(id).title} ws={ws} /></b></a>)}</div>}
             {!found.length && <div className="none-found"><Ember mood="sad" /><p>Nothing found.</p><button type="button" className="btn" onClick={() => go('/lectures', true)}>Show all</button></div>}
           </section>
-        </div>
+        </div>}
       </main>
       {sheet && <Modal className="sheet" label="Filter courses" onClose={() => setSheet(false)}><div className="sheet-b"><h2>Filter</h2>{filters}<button type="button" className="btn btn-solid" onClick={() => setSheet(false)}>{found.length ? 'Show courses' : 'No courses match'}</button></div></Modal>}
     </>

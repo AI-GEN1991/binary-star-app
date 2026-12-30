@@ -25,7 +25,7 @@ export function Home({ me }: { me: User }) {
       )}
       {again.length > 0 && <button type="button" className="recall" onClick={() => setReview(again)}>{Icon.again}<b>Quick recall</b>{Icon.next}</button>}
       {shorts.length > 0 && <section aria-labelledby="h-s"><div className="row-h"><h2 id="h-s">Shorts</h2><a href="#/reels">See all</a></div><div className="row">{shorts.map((x) => <ShortTile key={x.sub.id} {...x} />)}</div></section>}
-      {more.length > 0 && <section aria-labelledby="h-c"><div className="row-h"><h2 id="h-c">Up next</h2><a href="#/lectures">See all</a></div><ul className="row wide-r">{more.map((c) => <CourseTile key={c.id} c={c} map={map} />)}</ul></section>}
+      {more.length > 0 && <section aria-labelledby="h-c"><div className="row-h"><h2 id="h-c">Up next</h2><a href="#/lectures">See all</a></div><div className="row">{more.map((c) => <CourseTile key={c.id} c={c} map={map} />)}</div></section>}
       <ShareCard me={me} />
     </div>
     {review && <Quiz spec={{ kind: 'review', ids: review }} onClose={() => setReview(null)} />}

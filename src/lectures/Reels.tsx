@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { isLecture, isReel, lecture, question, questionsOf, sessionOf } from '../data/content';
 import { met, recall, saveResult, visit } from '../lib/actions';
 import { practice } from '../lib/access';
 import { reelGroups } from '../lib/learn';
 import { Answer, getDB, learnOf, meOf, useDB } from '../lib/store';
-import { newId, shuffle, smooth } from '../lib/util';
+import { newId, shuffle } from '../lib/util';
 import { useApp } from '../ui/app-context';
 import { Clip } from '../ui/Clip';
 import { Ember, Mood } from '../ui/Ember';
+import { useFeed } from '../ui/feed';
 import { Icon } from '../ui/icons';
 import { Modal } from '../ui/Modal';
 import { Subscribe } from '../ui/Social';
@@ -26,29 +27,10 @@ export function plan(want: string): Plan | null {
 }
 /** Shorts on the full screen, each followed by one question. Swipe on the icons or the question, or use the arrow. */
 export function Reels({ want, onClose }: { want: string; onClose: () => void }) {
-  const [feed] = useState(() => plan(want)), db = useDB(), app = useApp(), [run] = useState(newId), [at, setAt] = useState(0), [seen, setSeen] = useState<number[]>([]), [sheet, setSheet] = useState(''), box = useRef<HTMLDivElement>(null);
-  const cards = (feed?.ids || []).flatMap((v) => [{ v, ask: false }, { v, ask: true }]), end = cards.length - 1;
-  const to = (i: number) => (i <= end ? box.current?.children[i]?.scrollIntoView({ behavior: smooth() }) : onClose());
-  useEffect(() => {
-    if (!feed) { onClose(); return; }                   // an old or mistyped address
-    met(); resetStreak();
-    const el = box.current!;
-    el.focus();
-    const o = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setAt(+(e.target as HTMLElement).dataset.i!); }), { root: el, threshold: 0.6 });
-    [...el.children].forEach((c) => o.observe(c));
-    return () => o.disconnect();
-  }, []);   // eslint-disable-line
+  const [feed] = useState(() => plan(want)), db = useDB(), app = useApp(), [run] = useState(newId), [seen, setSeen] = useState<number[]>([]), [sheet, setSheet] = useState('');
+  const cards = (feed?.ids || []).flatMap((v) => [{ v, ask: false }, { v, ask: true }]), end = cards.length - 1, { box, at, to } = useFeed(cards.length, 0, !!sheet, onClose);
+  useEffect(() => { if (!feed) onClose(); /* an old or mistyped address */ else { met(); resetStreak(); } }, []);   // eslint-disable-line
   useEffect(() => { if (cards[at]?.ask) setSeen((s) => (s.includes(at) ? s : [...s, at])); }, [at]);   // eslint-disable-line
-  useEffect(() => {
-    const f = (e: KeyboardEvent) => {
-      if (sheet || !['ArrowDown', 'ArrowUp'].includes(e.key) || (e.target as Element).matches?.('textarea, input')) return;
-      e.preventDefault();
-      const i = at + (e.key === 'ArrowDown' ? 1 : -1);
-      if (i >= 0 && i <= end) to(i);
-    };
-    addEventListener('keydown', f);
-    return () => removeEventListener('keydown', f);
-  }, [at, sheet]);   // eslint-disable-line
   if (!feed) return null;
   return (
     <Modal className="watch reels" label={'Shorts: ' + feed.title} onClose={onClose} backdrop={false}>

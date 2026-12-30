@@ -76,7 +76,7 @@ export default function App() {
     <AppContext value={tools}>
       {gate && <Gate onDone={() => setAsking(false)} onClose={free ? () => setAsking(false) : undefined} />}
       {dash && me ? <Suspense fallback={null}><Dashboard me={me} parts={base.parts.slice(1)} /></Suspense> : !(gate && !free) && <Shell at={at} inert={gate}>{body}</Shell>}
-      {playing && !gate && <Watch course={playing} vid={parts[2]} onClose={back} />}
+      {playing && !gate && <Watch key={playing.id} course={playing} vid={parts[2]} onClose={back} />}
       {over && !playing && !gate && <Reels key={parts[1]} want={parts[1]} onClose={back} />}
       {offer && !gate && (offer.kind === 'join' ? <JoinSheet then={offer.then} onClose={() => setOffer(null)} /> : <PlanSheet onClose={() => setOffer(null)} />)}
       {colour && <ColourPicker onClose={() => setColour(false)} />}

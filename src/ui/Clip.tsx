@@ -12,7 +12,7 @@ import { ENDED, PLAYING, YouTube } from './YouTube';
 type Act = { act: () => void; lock?: boolean; done?: boolean; name?: string };
 /** One video that fills the screen, with a few icons under it. A Short stands tall; a lecture lies wide with its idea below.
     Nothing is ever drawn over YouTube's player: comments open beside or below it. */
-export function Clip({ v, tall, live = true, quiz, sheet, next, onEnd, children }: { v: Video; tall: boolean; live?: boolean; quiz: Act; sheet: Act; next: Act; onEnd: () => void; children?: ReactNode }) {
+export function Clip({ v, tall, live = true, quiz, sheet, next, onEnd }: { v: Video; tall: boolean; live?: boolean; quiz: Act; sheet: Act; next: Act; onEnd: () => void }) {
   const db = useDB(), app = useApp(), [talk, setTalk] = useState(false), box = useRef<HTMLDivElement>(null), there = counts(useLive(), v.id), read = readOf(v.id);
   const n = db.comments.filter((c) => c.vid === v.id).length, title = v.title.replace(/ #Shorts$/i, '');
   const full = async () => {
@@ -28,7 +28,6 @@ export function Clip({ v, tall, live = true, quiz, sheet, next, onEnd, children 
           {!tall && read && <p className="clip-r">{read.idea}</p>}
           {(there || !tall || talk) && <a className="yt-live" href={onYouTube(v.id)} target="_blank" rel="noopener">{there ? there + ' on YouTube' : 'Like or comment on YouTube'}</a>}
           {talk && <Comments key={v.id} vid={v.id} onPosted={() => {}} />}
-          {!tall && !talk && children}
         </div>
       </div>
       <div className="dock">
@@ -36,7 +35,7 @@ export function Clip({ v, tall, live = true, quiz, sheet, next, onEnd, children 
         {item(Icon.talk, n ? 'Comments' : 'Comment', { act: () => (meOf(db) ? setTalk(!talk) : app.askProfile()) }, { 'aria-expanded': talk })}
         {item(Icon.sheet, 'Worksheet', sheet)}
         <button type="button" className="btn btn-solid" onClick={quiz.act}>{quiz.lock ? Icon.lock : Icon.quiz}Quiz{quiz.lock && <span className="sr">, locked</span>}</button>
-        <button type="button" className="ico-b" aria-label={next.name || 'Next'} title={next.name || 'Next'} onClick={next.act}>{tall && !next.name ? Icon.down : Icon.next}</button>
+        <button type="button" className="ico-b" aria-label={next.name || 'Next'} title={next.name || 'Next'} onClick={next.act}>{next.name === 'Finish' ? Icon.next : Icon.down}</button>
       </div>
     </div>
   );

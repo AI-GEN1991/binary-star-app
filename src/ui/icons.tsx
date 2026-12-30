@@ -14,6 +14,7 @@ export const Icon = {
   download: line(<path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16" {...stroke} />),
   filter: line(<path d="M4 7h16M7 12h10M10 17h4" {...stroke} />),
   talk: line(<path d="M4 5h16v11H9l-4 4v-4H4z" {...stroke} />),
+  map: line(<path d="M8.500 6h12M8.500 12h12M8.500 18h12M3.700 6h.01M3.700 12h.01M3.700 18h.01" {...stroke} />),
   close: line(<path d="M6 6l12 12M18 6 6 18" {...stroke} />),
   next: line(<path d="M9 5l7 7-7 7" {...stroke} />),
   down: line(<path d="M5 9l7 7 7-7" {...stroke} />),
