@@ -18,7 +18,7 @@ export function JoinSheet({ onClose, then }: { onClose: () => void; then?: () =>
     <Modal className="sheet offer" label="Subscribe" onClose={onClose}><div className="sheet-b">
       <Ember size="lg" mood={on ? 'fire' : 'happy'} />
       <h2>{on ? 'You’re in!' : 'Unlock everything'}</h2>
-      <p>{on ? 'Your practice is open. Take it one small step at a time.' : 'Subscribe once and every quiz and worksheet opens. It’s free, and videos stay open either way.'}</p>
+      <p>{on ? 'Your practice is open. Take it one small step at a time.' : 'Subscribe to this app once and every quiz and worksheet opens. It’s free and separate from YouTube. Videos stay open either way.'}</p>
       {on ? <button type="button" className="btn btn-solid" onClick={() => { onClose(); if (then) setTimeout(then); }}>Continue</button>
         : <button type="button" className="btn btn-solid" onClick={(e) => { if (!me) { app.askProfile(); return; }      // the sheet comes back once there is a name
           burst(e.currentTarget, 'like', 40); setReact('channel', true); }}>{me ? 'Subscribe for free' : 'Choose a name to subscribe'}</button>}

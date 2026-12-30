@@ -19,6 +19,8 @@ export function Privacy() {
         <p>Lectures play through YouTube’s privacy-enhanced player (youtube-nocookie.com). When you play one, YouTube’s own privacy policy applies.</p>
         <h2>Removing your data</h2>
         <p>Open You and choose “Delete my data”. Clearing this browser’s site data removes everything.</p>
+        <h2>Fonts and code by others</h2>
+        <p>The app uses open fonts and code. <a href="licences.txt">Read their licences</a>.</p>
       </article>
     </main>
   );
