@@ -47,7 +47,7 @@ export const sessionOf = (id: string) => HOME[id] || id;
 export const reelOf = (id: string) => (isReel(id) ? id : MORE.short[id] || null);
 export function versions(id: string): (Video & { label: string })[] {
   const v = (x: string | undefined, label: string) => (x ? [{ id: x, title: RAW.v[x][0], label }] : []);
-  return [...v(MORE.short[id], 'Short'), ...v(id, isReel(id) ? 'Short' : 'Lecture'), ...v(MORE.music[id], 'Music only')];
+  return [...v(id, isReel(id) ? 'Short' : 'Lecture'), ...v(MORE.short[id], 'Short'), ...v(MORE.music[id], 'Music only')];
 }
 /** What to know before a session: one line on the idea, one on why it is worth the time. */
 export const readOf = (id: string) => { const r = (reads as unknown as Record<string, [string, string]>)[sessionOf(id)]; return r && { idea: r[0], why: r[1] }; };
@@ -57,18 +57,18 @@ export const CHANNEL_VIDEOS = Object.keys(RAW.v);
 const BY_LECTURE: Record<string, string> = { ...quiz.byLecture, ...MORE.byLecture };
 export const questionsOf = (id: string) => (BY_LECTURE[sessionOf(id)] || '').split(' ').filter(Boolean);
 
-/** Every part opens with its Shorts; the lectures follow in their teaching order. */
-export const shortsFirst = (ids: string[]) => [...ids.filter(isReel), ...ids.filter((v) => !isReel(v))];
+/** Every part opens with its full lectures in teaching order; topics that only have a Short follow. */
+export const lecturesFirst = (ids: string[]) => [...ids.filter((v) => !isReel(v)), ...ids.filter(isReel)];
 
 export const CATS = RAW.g.map((g) => ({ id: slug(g.t), title: g.t }));
 export const COURSES: Course[] = RAW.g.flatMap((g) => g.l.map((l) => ({ g, l }))).map(({ g, l }, order) => {
   const times = l.v.map((v) => seconds(RAW.v[v][1])).sort((a, b) => a - b);
   const parts: Part[] = l.s
     ? l.s.map(([title, at], i) => {
-        const ids = shortsFirst(at.map((n) => l.v[n])), pool = [...new Set(ids.flatMap(questionsOf))];
+        const ids = lecturesFirst(at.map((n) => l.v[n])), pool = [...new Set(ids.flatMap(questionsOf))];
         return { id: l.id + '.' + i, title, quizTitle: l.t + ': ' + title, ids, pool, count: Math.min(5, pool.length) };
       })
-    : [{ id: l.id, title: l.t, quizTitle: l.t, ids: shortsFirst(l.v), ...(l.q.length ? { topics: l.q } : { pool: [...new Set(l.v.flatMap(questionsOf))] }), count: Math.min(5, l.n) }];
+    : [{ id: l.id, title: l.t, quizTitle: l.t, ids: lecturesFirst(l.v), ...(l.q.length ? { topics: l.q } : { pool: [...new Set(l.v.flatMap(questionsOf))] }), count: Math.min(5, l.n) }];
   return {
     id: l.id, title: l.t, about: l.d, cat: slug(g.t), subject: g.t, ids: l.v, parts, order,
     seconds: times.reduce((a, b) => a + b, 0), length: times[times.length >> 1] < 210 ? 'short' : 'long',

@@ -18,7 +18,7 @@ describe('the full-screen player', () => {
     });
     expect(watchPath(COURSES[0], 'x')).toBe(`/course/${COURSES[0].id}/x`);
   });
-  it('plays the Short of a session first', () => COURSES.flatMap((c) => c.ids).map(versions).filter((v) => v.some((x) => x.label === 'Short')).forEach((v) => expect(v[0].label).toBe('Short')));
+  it('plays the full lecture of a session if there is one, or else its Short', () => COURSES.flatMap((c) => c.ids).forEach((id) => { const v = versions(id); expect(v[0].id).toBe(id); expect(v[0].label).toBe(v.some((x) => x.label === 'Lecture') ? 'Lecture' : 'Short'); }));
   it('has a feed for every group of Shorts, for the mix and for one Short, and none for a wrong address', () => {
     const groups = reelGroups(freshLearn());
     groups.flatMap((g) => g.subs).forEach((s) => { const p = plan(s.id); expect(p?.ids).toHaveLength(s.ids.length); expect(p?.ids.every(isReel)).toBe(true); });

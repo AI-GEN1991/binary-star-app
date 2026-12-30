@@ -27,7 +27,7 @@ export function afterQuiz(course: Course, vid: string, sheet: (() => void) | nul
 }
 
 /** A course on the full screen, the same way as Shorts: swipe or tap the arrow from one session to the next.
-    A session plays its Short, then its lecture, and ends on a card with its quiz and worksheet. The address follows along. */
+    A session plays its full lecture, or its Short if there is no lecture, and ends on a card with its quiz and worksheet. The address follows along. */
 export function Watch({ course, vid: want, onClose }: { course: Course; vid: string; onClose: () => void }) {
   const db = useDB(), app = useApp(), l = learnOf(db), me = meOf(db), vid = sessionOf(want), stops = course.parts.flatMap((p) => p.ids), cards = stops.flatMap((v) => [{ v, end: false }, { v, end: true }]);
   const [pick, setPick] = useState<Record<string, number>>({}), [open, setOpen] = useState<'' | 'quiz' | 'sheet'>(''), { box, at, to } = useFeed(cards.length, 2 * stops.indexOf(vid), !!open, onClose);
@@ -54,7 +54,7 @@ export function Watch({ course, vid: want, onClose }: { course: Course; vid: str
             return (
               <section className="reel" key={i} data-i={i} aria-label={lecture(v).title}>
                 <Clip v={all[k]} tall={all[k].label === 'Short'} live={at === i} quiz={{ act: ask('quiz'), lock }} sheet={{ act: ask('sheet'), lock, done }} next={{ act: next, name: last ? 'Finish' : undefined }}
-                  onEnd={() => { if (all[k].label === 'Short' && all[k + 1]?.label === 'Lecture') choose(v, k + 1); else { visit(v); to(i + 1); } }} />
+                  onEnd={() => { visit(v); to(i + 1); }} />
               </section>
             );
           }

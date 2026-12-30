@@ -38,11 +38,10 @@ describe('channel', () => {
   it('has four different answers for every question', () => sessions.flatMap(questionsOf).forEach((id) => { const q = question(id)!; expect(new Set(q.options).size, q.text).toBe(4); expect(q.why).toBeTruthy(); }));
 });
 describe('every session', () => {
-  it('plays its Short first, then the lecture', () => {
+  it('comes with the full lectures first in every part, then the Shorts', () => {
     for (const c of COURSES) for (const p of c.parts) {
-      const kinds = p.ids.map(isReel), at = kinds.indexOf(false);
-      if (at >= 0) expect(kinds.slice(at).some(Boolean), p.title).toBe(false);
-      for (const v of p.ids) if (reelOf(v)) expect(versions(v)[0].id).toBe(reelOf(v));
+      const kinds = p.ids.map(isReel), at = kinds.indexOf(true);
+      if (at >= 0) expect(kinds.slice(at).every(Boolean), p.title).toBe(true);
     }
   });
   it('starts with its own short read and a reason to begin', () => {

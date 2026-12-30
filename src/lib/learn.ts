@@ -68,7 +68,7 @@ export function reelGroups(l: Learn): ReelGroup[] {
     let g = out.find((x) => x.hue === c.cat);
     if (!g) out.push((g = { title: c.subject, hue: c.cat, subs: [] }));
     for (const p of c.parts) {
-      const ids = [...new Set(p.ids.map(reelOf).filter((v): v is string => !!v && !used.has(v)))];
+      const ids = [...new Set([...p.ids.filter(isReel), ...p.ids].map(reelOf).filter((v): v is string => !!v && !used.has(v)))];
       ids.forEach((v) => used.add(v));
       if (ids.length) g.subs.push({ id: p.id, title: p.title === 'The main lectures' ? c.title : p.title, ids, been: ids.filter((v) => isDone(l, sessionOf(v))) });
     }
