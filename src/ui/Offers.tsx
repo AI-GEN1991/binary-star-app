@@ -10,20 +10,24 @@ import { Modal } from './Modal';
 import { Subscribe } from './Social';
 import { pauseVideos } from './YouTube';
 
-/** The free step after the first session. The YouTube button below it is a separate, optional thing: subscribing there never opens anything here. */
+/** The free step after the first session. The YouTube button comes first, but it is optional: only "Continue for free" opens the sessions, subscribed or not. */
 export function JoinSheet({ onClose, then }: { onClose: () => void; then?: () => void }) {
   const db = useDB(), me = meOf(db), app = useApp(), on = joined(db);
   useEffect(() => { pauseVideos(); }, []);
   return (
-    <Modal className="sheet offer" label="Unlock everything" onClose={onClose}><div className="sheet-b">
+    <Modal className="sheet offer" label="Continue" onClose={onClose}><div className="sheet-b">
       <Ember size="lg" mood={on ? 'fire' : 'happy'} />
-      <h2>{on ? 'You’re in!' : 'Unlock everything'}</h2>
-      <p>{on ? 'Your practice is open. Take it one small step at a time.' : 'One tap opens every quiz and worksheet. It’s free. Videos stay open either way.'}</p>
-      {on ? <button type="button" className="btn btn-solid" onClick={() => { onClose(); if (then) setTimeout(then); }}>Continue</button>
-        : <button type="button" className="btn btn-solid" onClick={(e) => { if (!me) { app.askProfile(); return; }      // the sheet comes back once there is a name
-          burst(e.currentTarget, 'like', 40); setReact('channel', true); }}>{me ? 'Unlock for free' : 'Choose a name to unlock'}</button>}
-      {!on && <button type="button" className="txt" onClick={onClose}>Not now</button>}
-      <p className="offer-n">Like the videos? New ones come out on YouTube.</p><Subscribe big />
+      <h2>{on ? 'You’re in!' : 'Enjoying the lessons?'}</h2>
+      {on ? <>
+        <p>Your practice is open. Take it one small step at a time.</p>
+        <button type="button" className="btn btn-solid" onClick={() => { onClose(); if (then) setTimeout(then); }}>Continue</button>
+      </> : <>
+        <p>Like the videos? Subscribe on YouTube. The quizzes and worksheets are free either way.</p>
+        <Subscribe big />
+        <button type="button" className="btn" onClick={(e) => { if (!me) { app.askProfile(); return; }      // the sheet comes back once there is a name
+          burst(e.currentTarget, 'like', 40); setReact('channel', true); }}>{me ? 'Continue for free' : 'Choose a name and continue'}</button>
+        <button type="button" className="txt" onClick={onClose}>Not now</button>
+      </>}
     </div></Modal>
   );
 }

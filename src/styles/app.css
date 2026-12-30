@@ -722,12 +722,12 @@ body:has(.quiz[open]), body:has(.reels[open]), body:has(.sheet[open]), body.view
 .offer-l { display: grid; gap: 10px; margin: 18px auto 0; padding: 0; width: max-content; max-width: 100%; list-style: none; text-align: left; font-weight: 600; }
 .offer-l li::before { content: "✓"; margin-right: 10px; color: var(--ok); }
 .offer .offer-p { color: var(--ink); font: 700 1.6rem var(--head); }
-.offer .offer-n { margin-top: 22px; font-size: .95rem; }
 /* the YouTube button: YouTube red, white text at 5.9:1 */
 .yt-links .yt-red, .btn.yt-red { gap: 10px; background: #c00; color: #fff; text-decoration: none; }
 .yt-links .yt-red:hover, .btn.yt-red:hover { background: #a80000; }
 .yt-red svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.offer .btn.yt-red { margin-top: 12px; }
+.offer .btn.yt-red { min-height: 60px; margin-top: 20px; font-size: 1.1rem; }
+.offer .yt-red + .btn { min-height: 48px; margin-top: 12px; }
 .you-sub .btn { width: 100%; min-height: 54px; margin: 24px 0 0; }
 .txt.inl { display: inline; min-height: 0; padding: 0; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .toll .btn { width: 100%; margin-top: 16px; background: var(--ink); color: var(--bg); }
