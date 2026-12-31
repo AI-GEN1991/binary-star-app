@@ -34,13 +34,6 @@ export const chosen = (l: Learn): Course[] => l.goals.flatMap((id) => courseById
 /** The chosen course on screen. With `m`, only one that still has a next step. */
 export function current(l: Learn, m?: Map_): Course | undefined { const cs = chosen(l).filter((c) => !m || m[c.id].next); return cs.find((c) => c.id === l.goal) || cs[0]; }
 
-export const resume = (l: Learn, m: Map_) => [courseById(l.last), ...COURSES].find((c) => c && m[c.id].done && m[c.id].next) || null;
-/** Courses under way first, then the next new ones. */
-export function upNext(l: Learn, m: Map_) {
-  const r = resume(l, m), open = COURSES.filter((c) => m[c.id].next), from = r ? r.order : -1;
-  const fresh = open.filter((c) => !m[c.id].done);
-  return [...open.filter((c) => m[c.id].done && c !== r), ...fresh.filter((c) => c.order > from), ...fresh.filter((c) => c.order < from)].slice(0, 3);
-}
 /** Questions to practice again: never more than three, longest waiting first. */
 export const due = (l: Learn, today = dayNo()) => Object.keys(l.mem).filter((id) => l.mem[id][1] <= today && question(id)).sort((a, b) => l.mem[a][1] - l.mem[b][1]).slice(0, 3);
 export function remember(l: Learn, a: Answer, today = dayNo()) {

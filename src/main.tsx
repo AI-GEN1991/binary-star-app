@@ -1,9 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/figtree';
-import '@fontsource-variable/bricolage-grotesque';
-import './styles/app.css';
-import './styles/theme.css';
+import '@fontsource-variable/mona-sans/wght.css';
+import './styles/base.css';
+import './styles/parts.css';
+import './styles/pages.css';
+import './styles/player.css';
+import './styles/practice.css';
+import './styles/ember.css';
+import './styles/print.css';
 import App from './App';
 import { startTheme } from './lib/theme';
 

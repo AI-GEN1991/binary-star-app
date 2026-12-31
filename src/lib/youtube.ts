@@ -19,6 +19,12 @@ export function useLive() {
   return useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => live);
 }
 export const onYouTube = (vid: string, comment = '') => `https://www.youtube.com/watch?v=${vid}${comment && '&lc=' + encodeURIComponent(comment)}`;
+const short = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+/** The one number there is room for beside a video, "1.2K likes", and what is left for a screen reader. */
+export const brief = (d: Live | null, vid: string): [string, string] => {
+  const l = d?.likes[vid], c = d?.count[vid], say = (n: number, what: string) => `${short.format(n)}\u00a0${what}${n === 1 ? '' : 's'}`;
+  return l !== undefined ? [say(l, 'like'), c !== undefined ? many(c, 'comment') : ''] : c !== undefined ? [say(c, 'comment'), ''] : ['', ''];
+};
 const many = (n: number, what: string) => `${n.toLocaleString('en-IN')} ${what}${n === 1 ? '' : 's'}`;
 /** "12 likes · 3 comments"; empty when YouTube shows neither. */
 export const counts = (d: Live | null, vid: string) => [d?.likes[vid] !== undefined && many(d.likes[vid], 'like'), d?.count[vid] !== undefined && many(d.count[vid], 'comment')].filter(Boolean).join(' · ');

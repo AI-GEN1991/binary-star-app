@@ -211,14 +211,14 @@ function chart(s, equal) {
       const [a, b, p, q] = nums.length === 2 ? [0, 0, ...nums] : nums; if (nums.length !== 2 && nums.length !== 4) throw new Error('four numbers needed in "' + t + '"');
       const l = [X(a), Y(b), X(p), Y(q)]; if (sign === '>') over += arrow(...l, 's1'); else under += path(`M${l.slice(0, 2).map(n1).join(' ')}L${l.slice(2).map(n1).join(' ')}`, sign === '-' ? 's2' : 'dash'); P.along(...l);
       if (label) labels.push(sign === '>' ? [l[2], l[3], label, ''] : [(l[0] + l[2]) / 2, (l[1] + l[3]) / 2, label, sign === '-' ? '' : 'm']);
-    } else if (sign === '%') { const pts = []; for (let i = 0; i < nums.length; i += 2) pts.push([X(nums[i]), Y(nums[i + 1])]); under += path('M' + pts.map((p) => p.map(n1).join(' ')).join('L') + 'z', 'area'); if (label) labels.unshift([pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length, label, '', true]); }
+    } else if (sign === '%') { const pts = []; for (let i = 0; i < nums.length; i += 2) pts.push([X(nums[i]), Y(nums[i + 1])]); under += path('M' + pts.map((p) => p.map(n1).join(' ')).join('L') + 'z', 'area'); pts.forEach((p, i) => P.along(...p, ...pts[(i + 1) % pts.length])); if (label) labels.unshift([pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length, label, '', true]); }
     else if (sign === '(') under += path(trace(Array.from({ length: 145 }, (_, i) => [nums[0] + nums[2] * Math.cos((i * Math.PI) / 72), nums[1] + nums[3] * Math.sin((i * Math.PI) / 72)])), 'ax');
     else if (sign === '&') { const [cx, cy, n, r, col] = nums; for (let i = 0; i < n; i++) { const a = i * 2.4 + rnd() * 0.5, d = r * Math.sqrt((i + 0.4) / n), x = X(cx + d * Math.cos(a)), y = Y(cy + d * Math.sin(a)); over += dot(x, y, col ? 'k' + col : 'f0', 5); P.keep(x, y, 6); } }
     else throw new Error('unknown mark "' + t + '"');
   }
   const words = labels.map(([x, y, t, cls, exact]) => { if (exact) { const w = wide(t); P.keep(x, y, Math.min(16, w / 2)); return text(Math.min(W - w / 2 - 2, Math.max(w / 2 + 2, x)), y + 5, t, cls); } return P.put(x, y, t, cls); }).join('');
   let nx = 14; const legend = names.map((t, i) => { const o = path(`M${n1(nx)} 11h16`, 's' + (i % 3 + 1)) + text(nx + 21, 16, t, '', 'start'); nx += 21 + wide(t) + 18; return o; }).join('');
-  return svg(H, axes + under + lines + over + words + legend + (yl ? text(left, top - 6, yl, 'm', 'start') : '') + (xl ? text(W - pad, H - 5, xl, 'm', 'end') : ''));
+  return svg(H, axes + under + lines + over + words + (legend && `<g class="lg">${legend}</g>`) + (yl ? text(left, top - 6, yl, 'm', 'start') : '') + (xl ? text(W - pad, H - 5, xl, 'm', 'end') : ''));
 }
 const KINDS = { flow, loop, grid, line, bars, split, venn, tree, net, graph, seq, plot: (s) => chart(s, false), plane: (s) => chart(s, true) };
 export function draw(s) {

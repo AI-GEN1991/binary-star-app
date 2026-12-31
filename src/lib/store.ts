@@ -15,8 +15,9 @@ export type Learn = {
   goal: string;                                // the one of them on screen now
   met: boolean;                                // has opened a course or Reels before
   share?: boolean;                             // anonymous counts: yes or no; empty until asked
+  first?: string;                              // the session that is open before Unlock
   sent?: Record<string, 1 | 2>;                // what was already counted, so nothing counts twice
-  told: boolean;                               // has seen the note about what the mentor gets
+  told: boolean;                               // has seen the page before a first quiz
 };
 export type Role = 'student' | 'mentor';
 export type User = { uid: string; name: string; email: string; role: Role; created: number; seen: number; done: Record<string, number>; reacts: Record<string, number>; learn: Learn; sample?: boolean;
@@ -28,7 +29,7 @@ export type Result = { id: string; uid: string; quiz: string; answers: Answer[];
 export type DB = {
   v: 1; me: string | null; users: Record<string, User>; guest: Learn; comments: Comment[]; messages: Message[]; results: Result[];
   nicks: Record<string, string>;               // uid -> nickname on the leaderboard
-  blocked: string[];                           // nicknames the mentor removed
+  blocked: string[];                           // nicknames that were taken away, never offered again
   read: Record<string, number>;                // dashboard course -> when messages were last opened
   yt?: boolean;                                // Subscribe was tapped on this device, so the button is not shown again
 };

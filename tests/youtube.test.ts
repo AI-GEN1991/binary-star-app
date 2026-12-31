@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { counts, fresh, Live, onYouTube } from '../src/lib/youtube';
+import { brief, counts, fresh, Live, onYouTube } from '../src/lib/youtube';
 
 const d: Live = { at: 1000, likes: { a: 1, b: 1200, z: 0 }, count: { a: 2, z: 0 }, comments: {} };
 describe('likes and comments from YouTube', () => {
@@ -9,6 +9,11 @@ describe('likes and comments from YouTube', () => {
     expect(counts(d, 'z')).toBe('0 likes · 0 comments');
     expect(counts(d, 'none')).toBe('');
     expect(counts(null, 'a')).toBe('');
+  });
+  it('has one short number beside a video', () => {
+    expect(brief(d, 'a')).toEqual(['1\u00a0like', '2 comments']);
+    expect(brief(d, 'b')).toEqual(['1.2K\u00a0likes', '']);
+    expect(brief(d, 'none')).toEqual(['', '']);
   });
   it('drops anything older than 30 days, or broken', () => {
     expect(fresh(d, 1000 + 29 * 86400e3)).toBe(d);

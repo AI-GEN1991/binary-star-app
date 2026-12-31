@@ -13,7 +13,7 @@ export const INSTAGRAM_URL = 'https://www.instagram.com/monkey_mile/';
 export const PAID_PRACTICE: boolean = false;
 
 /* Full practice: the price as people should read it, and a payment page (Razorpay, Instamojo or similar).
-   While they are empty, students ask for access and the mentor opens it on the class dashboard. */
+   While they are empty, students ask for access by email. Opening it for one person needs that real sign-in. */
 export const PLAN_PRICE = '';
 export const PLAN_PAY_URL = '';
 

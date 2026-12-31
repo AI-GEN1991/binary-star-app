@@ -1,18 +1,16 @@
 /* Pixel celebrations: launch speed, gravity, air drag, spin. */
 import { calm } from './util';
 
-const SPRITE: Record<string, string[]> = { heart: ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'], spark: ['..X..', '..X..', 'XXWXX', '..X..', '..X..'], dot: ['XX', 'XX'], star: ['.X.', 'XWX', '.X.'] };
-const SETS = {
-  like: [['heart', '#e2917b'], ['heart', '#ff6b81'], ['spark', '#ffd23f'], ['star', '#ffffff'], ['dot', '#ff9f1c']],
-  right: [['spark', '#8fcaa4'], ['star', '#ffd23f'], ['dot', '#8fcaa4'], ['spark', '#ecc277'], ['star', '#ffffff']]
-};
-export function burst(el: Element | null, kind: keyof typeof SETS, count = 14) {
+const SPRITE: Record<string, string[]> = { spark: ['..X..', '..X..', 'XXWXX', '..X..', '..X..'], dot: ['XX', 'XX'], star: ['.X.', 'XWX', '.X.'] };
+const SET = [['spark', '#8fcaa4'], ['star', '#ffd23f'], ['dot', '#8fcaa4'], ['spark', '#ecc277'], ['star', '#ffffff']];
+/** Sparks from a button or from Ember, inside the dialog it is in. Never use it beside a video: they would fly over it. */
+export function burst(el: Element | null | undefined, count = 14) {
   if (!el || calm()) return;
   const b = el.getBoundingClientRect(), layer = document.createElement('div');
   layer.className = 'pfx';
-  (document.querySelector('dialog[open]') || document.body).appendChild(layer);        // stay above an open dialog
+  (el.closest('dialog') || document.body).appendChild(layer);
   const parts = Array.from({ length: count }, (_, i) => {
-    const [name, color] = SETS[kind][i % 5], rows = SPRITE[name], bit = document.createElement('i');
+    const [name, color] = SET[i % 5], rows = SPRITE[name], bit = document.createElement('i');
     bit.innerHTML = `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" width="${rows[0].length * 3}" height="${rows.length * 3}" shape-rendering="crispEdges">` +
       rows.map((r, y) => [...r].map((c, x) => (c === '.' ? '' : `<rect x="${x}" y="${y}" width="1" height="1" fill="${c === 'W' ? '#fff' : color}"/>`)).join('')).join('') + '</svg>';
     layer.appendChild(bit);

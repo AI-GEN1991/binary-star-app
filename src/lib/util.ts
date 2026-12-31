@@ -20,3 +20,8 @@ export function ago(at?: number | null) {
   if (s < 86400 * 30) return Math.floor(s / 86400) + ' d ago';
   return new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 }
+/** A length as people say it: "3 min", "1½ min". */
+export function mins(time: string) {
+  const s = time.split(':').reduce((a, b) => a * 60 + +b, 0), half = Math.max(1, Math.round(s / 30));
+  return half === 1 ? '½ min' : (half >> 1) + (half % 2 ? '½' : '') + ' min';
+}

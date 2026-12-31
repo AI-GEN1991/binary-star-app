@@ -2,6 +2,7 @@ import lectures from './lectures.json';
 import quiz from './quiz.json';
 import channel from './channel.json';
 import reads from './reads.json';
+import names from './names.json';
 
 export type Video = { id: string; title: string; label?: string };
 
@@ -31,11 +32,13 @@ function merge() {
 }
 const RAW = merge();
 export type Part = { id: string; title: string; quizTitle: string; ids: string[]; count: number; topics?: string[]; pool?: string[] };
-export type Course = { id: string; title: string; about: string; cat: string; subject: string; ids: string[]; parts: Part[]; order: number; seconds: number; length: 'short' | 'long'; text: string; reels: string[] };
+export type Course = { id: string; title: string; about: string; cat: string; subject: string; ids: string[]; parts: Part[]; order: number; seconds: number; length: 'short' | 'long'; text: string };
 
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z]+/g, '-');
 export const seconds = (t: string) => t.split(':').reduce((a, b) => a * 60 + +b, 0);
 export const lecture = (id: string) => ({ title: RAW.v[id][0], time: RAW.v[id][1] });
+/** The short name of a session: the one concept it is about. YouTube's longer title stays with the video itself. */
+export const nameOf = (id: string) => (names as Record<string, string>)[HOME[id] || id] || lecture(id).title;
 export const isLecture = (id: string) => id in RAW.v;
 /** YouTube Shorts: these are the Reels. */
 const REELS = new Set([...MORE.reels, ...Object.keys(BASE.v).filter((id) => BASE.v[id][1] === '1:01' || BASE.v[id][1] === '1:31')]);
@@ -72,8 +75,7 @@ export const COURSES: Course[] = RAW.g.flatMap((g) => g.l.map((l) => ({ g, l }))
   return {
     id: l.id, title: l.t, about: l.d, cat: slug(g.t), subject: g.t, ids: l.v, parts, order,
     seconds: times.reduce((a, b) => a + b, 0), length: times[times.length >> 1] < 210 ? 'short' : 'long',
-    text: [l.t, l.d, g.t, ...(l.s || []).map((p) => p[0])].join(' ').toLowerCase(),
-    reels: parts.filter((p) => p.ids.some(reelOf)).map((p) => p.id)
+    text: [l.t, l.d, g.t, ...(l.s || []).map((p) => p[0])].join(' ').toLowerCase()
   };
 });
 export const courseById = (id: string) => COURSES.find((c) => c.id === id);

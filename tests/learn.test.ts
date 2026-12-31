@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { CHANNEL_VIDEOS, COURSES, isReel, question, questionsOf, readOf, reelOf, sessionOf, versions } from '../src/data/content';
-import { due, pace, progress, progressMap, reelGroups, remember, sessionStatus, shorter, upNext, videoStatus } from '../src/lib/learn';
-import { FREE_SESSIONS, half, partPractice, practice } from '../src/lib/access';
+import { due, pace, progress, reelGroups, remember, sessionStatus, shorter, videoStatus } from '../src/lib/learn';
+import { begin, firstSession, FREE_SESSIONS, half, partPractice, practice } from '../src/lib/access';
 import { freeNicks, NICK_A, NICK_B, ranking } from '../src/lib/board';
-import { emptyDB, freshLearn, User } from '../src/lib/store';
+import { emptyDB, freshLearn, learnOf, User } from '../src/lib/store';
 import { monday } from '../src/lib/util';
-import { pickQuestions } from '../src/lectures/Quiz';
-import type { Page } from '../src/lectures/Worksheet';
+import { pickQuestions } from '../src/lib/quiz';
+import type { Drawing, Page } from '../src/lib/sheets';
+import names from '../src/data/names.json';
 import sheets from '../src/data/sheets.json';
 
 const user = (uid: string, done: Record<string, number> = {}): User => ({ uid, name: uid, email: '', role: 'student', created: 0, seen: Date.now(), done, reacts: {}, learn: freshLearn() });
 
+const drawings = Object.assign({}, ...Object.values(import.meta.glob<{ default: Record<string, Drawing> }>('../src/data/drawings/*.json', { eager: true })).map((m) => m.default)) as Record<string, Drawing>;
 describe('content', () => {
   it('is complete', () => {
     for (const c of COURSES) for (const v of c.ids) { expect(questionsOf(v).length).toBeGreaterThan(0); questionsOf(v).forEach((q) => expect(question(q), q).not.toBeNull()); }
@@ -50,12 +52,14 @@ describe('every session', () => {
   it('ends with its own three questions', () => COURSES.forEach((c) => c.parts.forEach((part) => part.ids.forEach((vid) => expect(new Set(pickQuestions({ kind: 'lecture', vid, part, course: c }).map((q) => q.id)).size, vid).toBe(3)))));
 });
 describe('worksheets', () => {
-  const all = sheets as unknown as Record<string, Page>, sessions = [...new Set(COURSES.flatMap((c) => c.ids))];
+  const all = sheets as unknown as Record<string, Page>, pics = drawings, title = names as Record<string, string>, sessions = [...new Set(COURSES.flatMap((c) => c.ids))];
   it('gives every session its own page about one concept', () => {
-    expect(Object.keys(all).sort()).toEqual([...sessions].sort());
-    expect(new Set(Object.values(all).map((p) => p.t)).size).toBe(sessions.length);
-    for (const p of Object.values(all)) {
+    for (const x of [all, pics, title]) expect(Object.keys(x).sort()).toEqual([...sessions].sort());
+    expect(new Set(Object.values(title)).size).toBe(sessions.length);
+    for (const [id, words] of Object.entries(all)) {
+      const p = { ...words, ...pics[id], t: title[id] };
       expect(p.t.length, p.t).toBeLessThan(45); expect(p.x.length, p.t).toBeGreaterThan(30); expect(p.x.length, p.t).toBeLessThan(200); expect(p.p, p.t).toMatch(/^<svg viewBox="[-\d. ]+">.+<\/svg>$/); expect(p.p, p.t).not.toMatch(/="[^"]*(NaN|undefined|Infinity)/);
+      expect(p.a.length, p.t).toBeGreaterThan(12); expect(p.a, p.t).not.toMatch(/undefined|NaN[,)]|Infinity|_|\*/);
       expect(p.q, p.t).toHaveLength(3); p.q.forEach(([q, a]) => { expect(q, p.t).toMatch(/[?.:”…]$/); expect(q.length, q).toBeLessThan(135); expect(a.length, q).toBeGreaterThan(0); expect(a.length, q).toBeLessThan(95); });
     }
   });
@@ -88,7 +92,12 @@ describe('one session open, the rest after Unlock', () => {
     expect(practice(d, sessions[2])).toBe('open'); expect(practice(d, sessions[3])).toBe('join');
     const s = db({ done: { a01: 1, [sessions[5]]: 1 } }); expect(practice(s, sessions[5])).toBe('open'); expect(practice(s, sessions[6])).toBe('join');
   });
-  it('opens everything to a subscriber and the mentor; nothing is paid', () => {
+  it('keeps the same first session, also when another one is watched before it', () => {
+    const d = db(); begin(d, sessions[0]); const l = learnOf(d); l.seen.push(sessions[4]); begin(d, sessions[4]);
+    expect(firstSession(d)).toBe(sessions[0]); expect(practice(d, sessions[0])).toBe('open'); expect(practice(d, sessions[4])).toBe('join');
+    const old = db(); learnOf(old).seen = [sessions[2], sessions[3]]; begin(old, sessions[5]); expect(firstSession(old)).toBe(sessions[2]);
+  });
+  it('opens everything after the free Unlock; nothing is paid', () => {
     for (const d of [db(member, sessions.slice(0, 5)), db({ role: 'mentor' }, sessions.slice(0, 5))]) {
       expect(sessions.every((v) => practice(d, v) === 'open')).toBe(true); expect(partPractice(d)).toBe('open');
     }
@@ -115,7 +124,6 @@ describe('learning path', () => {
   });
   it('asks at most three review questions', () => { const l = freshLearn(); COURSES[0].ids.flatMap(questionsOf).slice(0, 8).forEach((q) => { l.mem[q] = [0, 1]; }); expect(due(l, 5).length).toBe(3); });
   it('adapts the pace', () => { const l = freshLearn(); expect(pace(l, 'x')).toBe('steady'); l.pace.x = [3, 3]; expect(pace(l, 'x')).toBe('fast'); l.pace.x = [3, 3, 1]; expect(pace(l, 'x')).toBe('gentle'); });
-  it('suggests three courses', () => { const l = freshLearn(), m = progressMap(l); expect(upNext(l, m)).toHaveLength(3); });
   it('offers an open Reel as a shorter version', () => { const v = COURSES.flatMap((c) => c.ids).find((x) => !isReel(x) && shorter(x)); expect(v && isReel(shorter(v)!)).toBeTruthy(); });
   it('groups Shorts', () => { const g = reelGroups(freshLearn()); expect(g.length).toBeGreaterThan(1); g.forEach((x) => x.subs.forEach((s) => s.ids.forEach((v) => expect(isReel(v)).toBe(true)))); });
 });

@@ -1,41 +1,44 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { INSTAGRAM_URL } from '../config';
-import { useMe } from '../lib/store';
+import { focus } from '../lib/actions';
+import { chosen, current, progressMap } from '../lib/learn';
+import { go, usePath } from '../lib/router';
+import { learnOf, useDB } from '../lib/store';
 import { smooth } from '../lib/util';
-import { useApp } from './app-context';
-import { Face } from './Face';
 import { Icon } from './icons';
+import { Dial } from './Ring';
 
-export type Place = 'home' | 'shorts' | 'lectures' | 'you';
-const PLACES: [Place, string, string][] = [['home', 'Home', '/'], ['shorts', 'Shorts', '/reels'], ['lectures', 'Lectures', '/lectures'], ['you', 'You', '/you']];
+export type Place = 'home' | 'shorts' | 'library' | 'you';
+const PLACES: [Place, string, string][] = [['home', 'Home', '/'], ['shorts', 'Shorts', '/reels'], ['library', 'Library', '/lectures'], ['you', 'You', '/you']];
 
-function Links({ at, icons }: { at: Place; icons?: boolean }) {
+/** The four places. A tap on the one you are in goes back to its top. */
+function Places({ at }: { at: Place }) {
+  const here = usePath();
   return PLACES.map(([id, name, to]) => (
-    <a key={id} href={'#' + to} aria-current={at === id ? 'page' : undefined}
-      onClick={(e) => { if (location.hash.replace(/^#/, '') === to || (to === '/' && !location.hash)) { e.preventDefault(); window.scrollTo({ top: 0, behavior: smooth() }); } }}>
-      {icons && Icon[id]}{name}
-    </a>
+    <a key={id} href={'#' + to} aria-current={at === id ? 'page' : undefined} onClick={(e) => { if (here === to) { e.preventDefault(); window.scrollTo({ top: 0, behavior: smooth() }); } }}>{Icon[id]}<span>{name}</span></a>
   ));
 }
-export function Shell({ at, inert, children }: { at: Place; inert: boolean; children: ReactNode }) {
-  const me = useMe(), app = useApp();
+/** Tabs at the bottom on phones; on wide screens a side bar with the chosen courses. `bare`: only the page, for choosing courses. */
+export function Shell({ at, bare, children }: { at: Place; bare: boolean; children: ReactNode }) {
+  const l = learnOf(useDB()), map = progressMap(l), mine = chosen(l), now = at === 'home' ? current(l, map) : undefined;
   return (
-    <div inert={inert}>
+    <div className={'app' + (bare ? ' bare' : '')}>
       <button type="button" className="skip" onClick={() => document.getElementById('main')?.focus()}>Skip to content</button>
-      <div className="brandbar"><div className="wrap brandbar-in">
-        <a className="brand" href="#/">{Icon.brand}<span>Binary Star</span></a>
-        <nav aria-label="Main"><Links at={at} /></nav>
-        <div className="bar-r">
-          <button type="button" className="ico-b" aria-label="Change colour" onClick={app.pickColour}>{Icon.colour}</button>
-          <div className="auth">{me ? <a className="me" href="#/you" aria-label="You" aria-current={at === 'you' ? 'page' : undefined}><Face name={me.name} /></a> : <button type="button" className="btn" onClick={app.askProfile}>Start</button>}</div>
-        </div>
-      </div></div>
-      {children}
-      <nav className="tabs" aria-label="Sections"><Links at={at} icons /></nav>
-      <footer className="footer"><div className="wrap footer-in">
-        <p>&copy; 2026 Ashwini Kumar Mathur. All rights reserved.</p>
-        <p>{INSTAGRAM_URL && <><a href={INSTAGRAM_URL} target="_blank" rel="noopener">Follow on Instagram</a> · </>}<a href="#/posts">Videos from our posts</a> · <a href="#/privacy">Privacy</a></p>
-      </div></footer>
+      {!bare && <aside className="side">
+        <a className="brand" href="#/">{Icon.brand}Binary Star</a>
+        <nav aria-label="Main"><Places at={at} /></nav>
+        {mine.length > 0 && <div className="side-c" role="group" aria-label="My courses"><h2>My courses</h2>
+          {mine.map((c) => <button type="button" key={c.id} aria-current={c === now ? 'true' : undefined} onClick={() => { if (map[c.id].next) { focus(c.id); go('/'); } else go('/course/' + c.id); }}><Dial part={map[c.id].done / map[c.id].all} />{c.title}</button>)}</div>}
+        <a className="side-add" href="#/choose">{Icon.plus}{mine.length ? 'Add a course' : 'Choose your courses'}</a>
+      </aside>}
+      <div className="page">
+        {children}
+        <footer className="foot">
+          <p>{INSTAGRAM_URL && <a href={INSTAGRAM_URL} target="_blank" rel="noopener">Follow on Instagram</a>}<a href="#/posts">Videos from our posts</a><a href="#/privacy">Privacy</a></p>
+          <p>&copy; 2026 Ashwini Kumar Mathur. All rights reserved.</p>
+        </footer>
+      </div>
+      {!bare && <nav className="tabs" aria-label="Main"><Places at={at} /></nav>}
     </div>
   );
 }

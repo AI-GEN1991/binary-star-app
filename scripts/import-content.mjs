@@ -17,7 +17,7 @@ write('quiz.json', { topics: win.QUIZ, byLecture: win.LECTURE_QUIZ });
 
 // Ember and Pip: the layers inside each drawing
 const inner = (from) => { const a = html.indexOf('<g ', html.indexOf(from)); return html.slice(a, html.indexOf('</svg>', a)); };
-write('dragons.json', { ember: inner('id="gate"'), pip: inner('id="pip-art"') });
+write('dragons.json', { ember: inner('id="gate"') });
 
 for (const f of ['ember.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png']) fs.copyFileSync(path.join(site, 'assets', f), path.join('public', f));
 

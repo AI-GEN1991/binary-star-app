@@ -3,8 +3,8 @@ import { COUNTING } from '../config';
 import { CATS, Course, COURSES, isReel, lecture } from '../data/content';
 import { ago, many } from '../lib/util';
 import { onYouTube, useLive } from '../lib/youtube';
-import { useApp } from '../ui/app-context';
 import { Ember } from '../ui/Ember';
+import { HuesSheet } from '../ui/Hues';
 import { Icon } from '../ui/icons';
 import { Modal } from '../ui/Modal';
 import { Columns, Heat, Rows } from './Charts';
@@ -33,7 +33,7 @@ const lost = <Empty>This part could not load. Press Refresh to try again.</Empty
 /** The one admin dashboard, at #/admin. Only the admin's Google account gets in (cloud.ts and the database rules). */
 export default function Admin({ parts }: { parts: string[] }) {
   const [who, setWho] = useState<Person | null>(null), [state, setState] = useState<'wait' | 'out' | 'denied' | 'error' | 'in'>('wait'), [d, setD] = useState<Data>({ totals: null, people: null, notes: null, at: 0 }), [busy, setBusy] = useState(false), [note, setNote] = useState(''), [read, setRead] = useState(lastRead);
-  const view: View = parts[0] in VIEWS ? (parts[0] as View) : 'overview', main = useRef<HTMLElement>(null), app = useApp(), turn = useRef(0);
+  const view: View = parts[0] in VIEWS ? (parts[0] as View) : 'overview', main = useRef<HTMLElement>(null), turn = useRef(0), [hues, setHues] = useState(false);
   const run = useCallback(async (p: Person, first?: () => Promise<void>) => {
     const mine = ++turn.current;
     setBusy(true); setNote('');
@@ -74,7 +74,8 @@ export default function Admin({ parts }: { parts: string[] }) {
         {(Object.keys(VIEWS) as View[]).map((k) => <a key={k} href={'#/admin/' + k} aria-current={k === view ? 'page' : undefined}>{VIEWS[k][1]}<span>{VIEWS[k][0]}</span>{k === 'messages' && fresh > 0 && <i aria-label={fresh + ' new'}>{fresh}</i>}</a>)}</nav>
       <main id="main" ref={main} tabIndex={-1} className="ad-m">
         <header className="ad-h"><div><h1>{VIEWS[view][0]}</h1><p role="status">{note || (busy ? 'Refreshing…' : 'Updated ' + ago(d.at))}</p></div>
-          <div><button type="button" className="ico-b" aria-label="Refresh" title="Refresh" disabled={busy} onClick={() => run(who!)}>{Icon.again}</button><button type="button" className="ico-b" aria-label="Change colour" title="Change colour" onClick={app.pickColour}>{Icon.colour}</button><button type="button" className="txt" onClick={out}>Sign out</button></div></header>
+          <div><button type="button" className="ico-b" aria-label="Refresh" title="Refresh" disabled={busy} onClick={() => run(who!)}>{Icon.again}</button><button type="button" className="ico-b" aria-label="Change colour" title="Change colour" onClick={() => setHues(true)}>{Icon.colour}</button><button type="button" className="txt" onClick={out}>Sign out</button></div></header>
+        {hues && <HuesSheet onClose={() => setHues(false)} />}
         {view === 'overview' && <Overview d={d} fresh={fresh} />}
         {view === 'lessons' && <Lessons t={d.totals} busy={busy} zero={(ids) => run(who!, () => setZero(who!, ids))} />}
         {view === 'students' && <Students all={d.people} />}

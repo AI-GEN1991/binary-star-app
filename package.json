@@ -16,8 +16,7 @@
     "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
-    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/mona-sans": "^6.0.2",
     "firebase": "^13.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

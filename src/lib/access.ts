@@ -24,9 +24,10 @@ export const FREE_SESSIONS = half(COURSES.flatMap((c) => c.parts.map((p) => p.id
 export type Access = 'open' | 'join' | 'plan';
 export const hasPlan = (d: DB) => { const u = meOf(d); return !PAID_PRACTICE || (!!u && (u.role === 'mentor' || !!u.plan)); };
 export const joined = (d: DB) => { const u = meOf(d); return !!u && (u.role === 'mentor' || !!u.plan || !!u.reacts.channel); };
-const SESSIONS = new Set(COURSES.flatMap((c) => c.ids)), isSession = (v: string) => SESSIONS.has(v);
-/** The one session that is open before Unlock: the first one watched, or else the first one with a solved quiz or a finished worksheet. */
-export function firstSession(d: DB) { const l = learnOf(d); return l.seen.find(isSession) || [...Object.keys(l.best), ...Object.keys(meOf(d)?.done || {})].find(isSession) || ''; }
+const SESSIONS = new Set(COURSES.flatMap((c) => c.ids)), isSession = (v?: string) => !!v && SESSIONS.has(v);
+/** The one session that is open before Unlock: the first one watched, solved or finished. It is saved as `first`; older records are read from their steps. */
+export function firstSession(d: DB) { const l = learnOf(d); return isSession(l.first) ? l.first! : l.seen.find(isSession) || [...Object.keys(l.best), ...Object.keys(meOf(d)?.done || {})].find(isSession) || ''; }
+export const begin = (d: DB, vid: string) => { const l = learnOf(d), s = firstSession(d) || sessionOf(vid); if (isSession(s)) l.first = s; };
 export function practice(d: DB, vid: string): Access {
   const s = sessionOf(vid), first = firstSession(d);
   if (!FREE_SESSIONS.has(s) && !hasPlan(d)) return 'plan';

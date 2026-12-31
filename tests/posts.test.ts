@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { lecture, sessionOf, versions } from '../src/data/content';
-import { findPosts, lessonOf, POSTS } from '../src/pages/Posts';
+import { lessonOf } from '../src/lib/path';
+import { findPosts, POSTS } from '../src/lib/posts';
 
 describe('From our posts', () => {
   it('has a real video for every poster, once', () => {

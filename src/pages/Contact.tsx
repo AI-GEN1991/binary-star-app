@@ -1,39 +1,32 @@
 import { FormEvent, useState } from 'react';
 import { MENTOR, mentorEmail } from '../config';
 import { addMessage } from '../lib/actions';
-import { User } from '../lib/store';
+import { meOf, useDB } from '../lib/store';
 import { Ember, Mood } from '../ui/Ember';
+import { Icon } from '../ui/icons';
 
 const MAX = 2000, TOPICS = ['Feedback', 'Question', 'Problem', 'Idea'];
 const mailto = (subject: string, body: string) => `mailto:${mentorEmail()}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-export function Contact({ me }: { me: User }) {
-  const [topic, setTopic] = useState(TOPICS[0]), [text, setText] = useState(''), [sent, setSent] = useState(false), [note, setNote] = useState('');
-  const [say, setSay] = useState<{ t: string; m: Mood }>({ t: 'Tell me what helped, what didn’t, or what you’d like next.', m: 'idle' });
+export function Contact() {
+  const me = meOf(useDB()), [topic, setTopic] = useState(TOPICS[0]), [text, setText] = useState(''), [sent, setSent] = useState(false), [note, setNote] = useState(''), [mood, setMood] = useState<Mood>('idle');
   function send(e: FormEvent) {
     e.preventDefault();
-    if (text.trim().length < 3) { setNote('Please write a little more.'); setSay({ ...say, m: 'wow' }); return; }
-    if (!addMessage(topic, text.trim())) { setNote('That did not save. Please try again, or use the email link below.'); setSay({ t: 'Oh no, my wings got tangled.', m: 'sad' }); return; }
-    setNote(''); setSent(true); setSay({ t: 'One more tap to send it.', m: 'fire' });
+    if (text.trim().length < 3) { setNote('Please write a little more.'); setMood('wow'); return; }
+    if (me) addMessage(topic, text.trim());                                            // a copy on this device; the email is what counts
+    setNote(''); setSent(true); setMood('happy');
+    location.href = mailto(topic + (me ? ' from ' + me.name : ''), text.trim());
   }
   return (
-    <main id="main" tabIndex={-1} className="wrap contact">
-      <a className="back" href="#/you">You</a>
-      <section className="contact-card">
-        <div className="contact-hero"><Ember size="lg" mood={say.m} /><p className="px-bubble">{say.t}</p></div>
-        <h1 className="contact-title">Contact us</h1>
-        {sent ? (
-          <div className="contact-done"><p className="contact-done-t">Your message is ready.</p><p className="contact-done-s">Email it, so {MENTOR} gets it.</p>
-            <div className="contact-done-b"><a className="btn btn-solid" href={mailto(`${topic} from ${me.name}`, text)}>Email it</a><button type="button" className="btn" onClick={() => { setSent(false); setText(''); setSay({ t: 'What else is on your mind?', m: 'idle' }); }}>Write another</button></div></div>
-        ) : (
-          <form onSubmit={send} noValidate>
-            <fieldset className="topics"><legend className="sr">Topic</legend>{TOPICS.map((t) => <label key={t}><input type="radio" name="topic" checked={topic === t} onChange={() => setTopic(t)} /><span>{t}</span></label>)}</fieldset>
-            <textarea id="msg" aria-label="Your message" rows={6} maxLength={MAX} placeholder="Write your message here" value={text} onChange={(e) => { setText(e.target.value); setNote(''); if (e.target.value.trim().length > 2 && say.m === 'idle') setSay({ ...say, m: 'happy' }); }} />
-            <div className="contact-row"><span className="count">{text.length} / {MAX}</span><button className="gate-btn contact-send" type="submit">Send</button></div>
-            <p className="contact-status" role="status">{note}</p>
-          </form>
-        )}
-        <p className="contact-alt"><a href="#/privacy">How your data is used</a> · Prefer email? <a href={mailto('Short Practice Sprints', '')}>Write to {MENTOR} directly</a>.</p>
-      </section>
+    <main id="main" tabIndex={-1} className="text">
+      <a className="ico-b" href="#/you" aria-label="Back to You">{Icon.back}</a>
+      <header className="text-h"><h1>Contact us</h1><Ember size="md" mood={mood} /></header>
+      <form className="write" onSubmit={send} noValidate>
+        <fieldset className="chips"><legend className="sr">Topic</legend>{TOPICS.map((t) => <label key={t}><input type="radio" name="topic" checked={topic === t} onChange={() => setTopic(t)} /><span>{t}</span></label>)}</fieldset>
+        <textarea aria-label="Your message" rows={7} maxLength={MAX} placeholder="What helped, what didn’t, or what you’d like next" value={text} onChange={(e) => { setText(e.target.value); setNote(''); setSent(false); setMood(e.target.value.trim().length > 2 ? 'happy' : 'idle'); }} />
+        <p className="err" role="alert">{note}</p>
+        <button className="btn btn-solid" type="submit">Email it</button>
+        <p className="note" role="status">{sent && `Your email app opens with the message. Press send there, and ${MENTOR} gets it.`}</p>
+      </form>
     </main>
   );
 }
